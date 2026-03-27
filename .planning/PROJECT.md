@@ -1,41 +1,51 @@
-# CAI - Antigravity Ralph Loop Integration
+# Pentellia Shell Agent (ENCODERSPRO)
 
 ## What This Is
-This project tracks the integration and setup of the "Ralph Loop" (autonomous, persistent, iterative AI coding workflows) using the Antigravity extension within the Cybersecurity AI (CAI) repository. It allows the user to easily conceptualize ideas and rapidly iterate them into code through autonomous agent loops.
+A production-grade client-server cybersecurity pentesting platform built by adapting, extending, and wrapping the open-source CAI framework. A FastAPI server exposes CAI's engine via REST/WebSocket API, while a lightweight `pip`-installable Python client (`cai-client`) provides the operator experience.
 
 ## Core Value
-Provide a frictionless, hands-free autonomous coding loop integrated with Antigravity that persistently writes, checks, and refines code until the user's vision is realized.
+Reduce pentesting agent development from ~30 weeks to ~16 weeks by inheriting CAI's battle-tested core (ReAct loop, 300+ LLM models, guardrails, tracing, MCP) and wrapping it in a client-server architecture with an offensive pipeline.
 
 ## Requirements
 
 ### Validated
-<!-- Shipped and confirmed valuable. -->
-- ✓ Core CAI CLI scaffolding exists
-- ✓ Tooling architecture (MCP style) is implemented
-- ✓ Existing asynchronous agent execution flows and tests are established
+- ✓ CAI codebase cloned and available at `e:\caiencoder`
+- ✓ Phase 1 audit completed: architecture mapped, decoupling hitlist produced
+- ✓ Phase 2A IOProvider/SessionService abstractions designed (in scratch, not committed)
+- ✓ SDK Runner already async-ready (`Runner.run()`, `run_streamed()`)
+- ✓ Guardrails module already server-compatible
+- ✓ Agent factory system supports dynamic discovery and cloning
+- ✓ Test infrastructure exists with monkeypatched models
 
 ### Active
-<!-- Current scope. Building toward these. -->
-- [ ] Configure the Antigravity GSD workflow settings to default to the "YOLO / Ralph Loop" mode for hands-free execution.
-- [ ] Enable parallel execution and verification checks to ensure the autonomous loop is self-healing.
-- [ ] Integrate existing CAI testing suites into the verification loop.
+- [ ] Phase 2A: Engine Decoupling — create `src/cai/core/` abstraction layer in workspace
+- [ ] Phase 2A: Wire IOProvider into `tools/common.py` and `util.py`
+- [ ] Phase 2B: Offensive Pipeline (recon, plan_of_attack.md, tasks.md, task iterator)
+- [ ] Phase 2B: Execution Engine Extensions (fallback, dep install, sudo, firewall bypass)
+- [ ] Phase 3: FastAPI Server (REST + WebSocket API, auth, session management)
+- [ ] Phase 4: Python Client SDK (`cai-client` pip package, REPL, streaming)
+- [ ] Phase 5: Integration testing, hardening, documentation
 
 ### Out of Scope
-<!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
-- Developing a completely new AI framework from scratch — We are leveraging the existing CAI repo and Antigravity's GSD capabilities.
-
-## Context
-The user requested to set up the "Ralph Loop" to "idealise on things". The Ralph Loop pattern refers to an agent persistently doing the work in a loop with fresh context on each cycle to prevent context rot. By using the `get-shit-done` frameworks built into Antigravity, we apply this loop natively.
+- Rebuilding the ReAct loop, LiteLLM router, or guardrails from scratch
+- Windows-native execution (WSL is the supported path)
+- Building a GUI/web UI (terminal REPL only for v1)
 
 ## Constraints
-- **Framework**: Must operate within the existing CAI project architecture (Python 3.9+, Asyncio).
-- **Tooling**: Heavy reliance on Antigravity's built-in GSD orchestration and testing validations.
+- **HITL Required**: All terminal execution requires human approval
+- **No Autonomous Installs**: Flag missing dependencies, don't auto-install
+- **Secrets Protection**: Never log/expose API keys
+- **Read-Only Unless Instructed**: Don't alter core CAI logic without explicit instruction
+- **Vulnerability Analysis**: All generated code must include HITL safety review
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Leverage existing GSD skills | Provides an out-of-the-box Ralph Loop (plan/execute/verify) without rebuilding agent orchestration manually | — Pending |
+| Wrap CAI rather than fork | Maintain upstream compatibility, reduce maintenance | Active |
+| IOProvider abstraction | Cleanly decouple CLI I/O from server transport | Phase 2A |
+| FastAPI + WebSocket | Industry standard, native async, great Python ecosystem | Phase 3 |
+| API key auth (Bearer) | Simple, proven; TLS via nginx for transport security | Phase 3 |
 
 ---
-*Last updated: 2026-03-26 after initialization*
+*Last updated: 2026-03-26 after comprehensive audit*

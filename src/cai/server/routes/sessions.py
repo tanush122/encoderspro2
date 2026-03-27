@@ -1,0 +1,43 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from cai.server.models import SessionCreateRequest, SessionResponse
+from cai.server.session_store import session_store
+from cai.server.auth import get_api_key
+from cai.core.server_provider import ServerProvider
+
+router = APIRouter(prefix="/sessions", tags=["sessions"])
+
+async def noop_send(msg: str): pass
+async def noop_recv() -> str: return ""
+
+@router.post("/", response_model=SessionResponse, status_code=status.HTTP_201_CREATED)
+async def create_session(request: SessionCreateRequest, token: str = Depends(get_api_key)):
+    """
+    Initializes a new Pentellia agent session on the server.
+    """
+    try:
+        # Create a stub ServerProvider. The real websockets send/recv 
+        # Callables will be injected when the client connects to ws/handler.py
+        provider = ServerProvider(send_fn=noop_send, receive_fn=noop_recv)
+        
+        session = session_store.create_session(
+            io=provider,
+            agent_name=request.agent_id
+        )
+        
+        return SessionResponse(
+            session_id=session.session_id,
+            agent_id=session.agent_name,
+            mode=session.mode.value,
+            status="initialized"
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.delete("/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_session(session_id: str, token: str = Depends(get_api_key)):
+    """
+    Terminates a session.
+    """
+    success = session_store.remove_session(session_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Session not found")

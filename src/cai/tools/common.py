@@ -14,6 +14,7 @@ import sys
 import shlex
 import select
 from wasabi import color  # pylint: disable=import-error
+from cai.core.io_provider import sync_send_output, OutputStyle
 from cai.util import format_time, start_active_timer, stop_active_timer, start_idle_timer, stop_idle_timer, cli_print_tool_output
 
 
@@ -133,8 +134,7 @@ def _get_workspace_dir() -> str:
     # If a workspace name is provided, append it to the base directory
     if workspace_name:
         if not all(c.isalnum() or c in ['_', '-'] for c in workspace_name):
-            print(color(f"Invalid CAI_WORKSPACE name '{workspace_name}'. "
-                        f"Using directory '{base_dir}' instead.", fg="yellow"))
+            sync_send_output(f"Invalid CAI_WORKSPACE name '{workspace_name}'. Using directory '{base_dir}' instead.", OutputStyle.WARNING)
             target_dir = base_dir
         else:
              target_dir = os.path.join(base_dir, workspace_name)
@@ -147,9 +147,8 @@ def _get_workspace_dir() -> str:
         os.makedirs(abs_target_dir, exist_ok=True)
         return abs_target_dir
     except OSError as e:
-        print(color(f"Error creating/accessing host workspace directory '{abs_target_dir}': {e}",
-                    fg="red"))
-        print(color(f"Falling back to current directory: {os.getcwd()}", fg="yellow"))
+        sync_send_output(f"Error creating/accessing host workspace directory '{abs_target_dir}': {e}", OutputStyle.ERROR)
+        sync_send_output(f"Falling back to current directory: {os.getcwd()}", OutputStyle.WARNING)
         return os.getcwd()
 
 def _get_container_workspace_path() -> str:
@@ -157,8 +156,7 @@ def _get_container_workspace_path() -> str:
     workspace_name = os.getenv("CAI_WORKSPACE") 
     if workspace_name:
         if not all(c.isalnum() or c in ['_', '-'] for c in workspace_name):
-            print(color(f"Invalid CAI_WORKSPACE name '{workspace_name}' for container. "
-                        f"Using '/workspace'.", fg="yellow"))
+            sync_send_output(f"Invalid CAI_WORKSPACE name '{workspace_name}' for container. Using '/workspace'.", OutputStyle.WARNING)
             return "/"
         # Standard path inside CAI containers
         return f"/workspace/workspaces/{workspace_name}"
@@ -402,7 +400,7 @@ class ShellSession:  # pylint: disable=too-many-instance-attributes
                 except ProcessLookupError:
                      pass # Process already gone
                 except subprocess.TimeoutExpired:
-                     print(color(f"Session {session_id_short} did not terminate gracefully, sending SIGKILL...", fg="yellow")) # noqa E501
+                     sync_send_output(f"Session {session_id_short} did not terminate gracefully, sending SIGKILL...", OutputStyle.WARNING) # noqa E501
                      try:
                           if pgid:
                               os.killpg(pgid, signal.SIGKILL) # Force kill
@@ -421,7 +419,7 @@ class ShellSession:  # pylint: disable=too-many-instance-attributes
 
                 # Final check
                 if self.process.poll() is None:
-                     print(color(f"Session {session_id_short} process {self.process.pid} may still be running after termination attempts.", fg="red")) # noqa E501
+                     sync_send_output(f"Session {session_id_short} process {self.process.pid} may still be running after termination attempts.", OutputStyle.ERROR) # noqa E501
                      termination_message += " (Warning: Process may still be running)"
 
 
@@ -461,7 +459,7 @@ def create_shell_session(command, ctf=None, container_id=None, **kwargs):
          return session.session_id
     else:
          error_msg = session.get_output(clear=True)
-         print(color(f"Failed to start session: {error_msg}", fg="red"))
+         sync_send_output(f"Failed to start session: {error_msg}", OutputStyle.ERROR)
          return f"Failed to start session: {error_msg}"
 
 
@@ -569,11 +567,11 @@ def _run_ctf(ctf, command, stdout=False, timeout=100, workspace_dir=None, stream
         # In streaming mode, don't print to stdout to avoid duplication
         # The streaming system will handle the display
         if stdout and not stream:
-            print(f"\033[32m{context_msg} $ {original_cmd_for_msg}\n{output}\033[0m") # noqa E501
+            sync_send_output(f"{context_msg} $ {original_cmd_for_msg}\n{output}", OutputStyle.SUCCESS) # noqa E501
         return output
     except Exception as e:  # pylint: disable=broad-except
         error_msg = f"Error executing CTF command '{original_cmd_for_msg}' in '{target_dir}': {e}" # noqa E501
-        print(color(error_msg, fg="red"))
+        sync_send_output(error_msg, OutputStyle.ERROR)
         return error_msg
 
 def _run_ssh(command, stdout=False, timeout=100, workspace_dir=None, stream=False):
@@ -605,23 +603,23 @@ def _run_ssh(command, stdout=False, timeout=100, workspace_dir=None, stream=Fals
         # In streaming mode, don't print to stdout to avoid duplication
         # The streaming system will handle the display
         if stdout and not stream:
-            print(f"\033[32m{context_msg} $ {original_cmd_for_msg}\n{output}\033[0m") # noqa E501
+            sync_send_output(f"{context_msg} $ {original_cmd_for_msg}\n{output}", OutputStyle.SUCCESS) # noqa E501
         # Return combined output, potentially including errors
         return output.strip()
     except subprocess.TimeoutExpired as e:
         error_output = e.stdout if e.stdout else str(e)
         timeout_msg = f"Timeout executing SSH command: {error_output}"
         if stdout and not stream:
-            print(f"\033[33m{context_msg} $ {original_cmd_for_msg}\nTIMEOUT\n{error_output}\033[0m") # noqa E501
+            sync_send_output(f"{context_msg} $ {original_cmd_for_msg}\nTIMEOUT\n{error_output}", OutputStyle.WARNING) # noqa E501
         return timeout_msg
     except FileNotFoundError:
          # Handle case where ssh or sshpass isn't installed
          error_msg = f"'sshpass' or 'ssh' command not found. Ensure they are installed and in PATH." # noqa E501
-         print(color(error_msg, fg="red"))
+         sync_send_output(error_msg, OutputStyle.ERROR)
          return error_msg
     except Exception as e:  # pylint: disable=broad-except
         error_msg = f"Error executing SSH command '{original_cmd_for_msg}' on {ssh_host}: {e}" # noqa E501
-        print(color(error_msg, fg="red"))
+        sync_send_output(error_msg, OutputStyle.ERROR)
         return error_msg
 
 
@@ -944,7 +942,7 @@ async def _run_local_async(command, stdout=False, timeout=100, stream=False, cal
             token_info = _get_agent_token_info()
             finish_tool_streaming(tool_name or f"{cmd_var}_command", tool_args, error_msg, call_id, execution_info, token_info)
             
-        print(color(error_msg, fg="red"))
+        sync_send_output(error_msg, OutputStyle.ERROR)
         return error_msg
     finally:
         # Always switch back to idle mode when function completes
@@ -1170,7 +1168,7 @@ async def _run_docker_async(command, container_id, stdout=False, timeout=100, st
             
     except Exception as e:
         error_msg = f"Error executing command in container: {str(e)}"
-        print(color(error_msg, fg="red"))
+        sync_send_output(error_msg, OutputStyle.ERROR)
         return error_msg
     finally:
         stop_active_timer()
@@ -1439,7 +1437,7 @@ def _run_local(command, stdout=False, timeout=100, stream=False, call_id=None, t
             token_info = _get_agent_token_info()
             finish_tool_streaming(tool_name or f"{cmd_var}_command", tool_args, error_msg, call_id, execution_info, token_info)
             
-        print(color(error_msg, fg="red"))
+        sync_send_output(error_msg, OutputStyle.ERROR)
         return error_msg
     finally:
         # Always switch back to idle mode when function completes
@@ -1949,7 +1947,7 @@ def run_command(command, ctf=None, stdout=False,  # pylint: disable=too-many-arg
                     stop_active_timer()
                     start_idle_timer()
                     # Fallback to local execution on timeout
-                    print(color("Container execution timed out. Attempting execution on host instead.", fg="yellow"))
+                    sync_send_output("Container execution timed out. Attempting execution on host instead.", OutputStyle.WARNING)
                     return _run_local(command, stdout, timeout, False, None, tool_name, _get_workspace_dir(), args)
                 
                 except Exception as e:
@@ -1970,7 +1968,7 @@ def run_command(command, ctf=None, stdout=False,  # pylint: disable=too-many-arg
                     stop_active_timer()
                     start_idle_timer()
                     # Fallback to local execution on error
-                    print(color("Container execution failed. Attempting execution on host instead.", fg="yellow"))
+                    sync_send_output("Container execution failed. Attempting execution on host instead.", OutputStyle.WARNING)
                     return _run_local(command, stdout, timeout, False, None, tool_name, _get_workspace_dir(), args)
 
             # Handle Synchronous Execution in Container
@@ -2006,7 +2004,7 @@ def run_command(command, ctf=None, stdout=False,  # pylint: disable=too-many-arg
 
                 # Check if command failed specifically because container isn't running
                 if result.returncode != 0 and "is not running" in result.stderr:
-                    print(color(f"{context_msg} Container is not running. Attempting execution on host instead.", fg="yellow")) # noqa E501
+                    sync_send_output(f"{context_msg} Container is not running. Attempting execution on host instead.", OutputStyle.WARNING) # noqa E501
                     # Switch back to idle mode before fallback execution
                     stop_active_timer()
                     start_idle_timer()
@@ -2082,7 +2080,7 @@ def run_command(command, ctf=None, stdout=False,  # pylint: disable=too-many-arg
                 timeout_msg = "Timeout executing command in container."
                 if stdout:
                     print(f"\033[33m{context_msg} $ {command}\nTIMEOUT\033[0m") # noqa E501
-                    print(color("Attempting execution on host instead.", fg="yellow"))
+                    sync_send_output("Attempting execution on host instead.", OutputStyle.WARNING)
                 # Switch back to idle mode before fallback execution
                 stop_active_timer()
                 start_idle_timer()
@@ -2090,8 +2088,8 @@ def run_command(command, ctf=None, stdout=False,  # pylint: disable=too-many-arg
                 return _run_local(command, stdout, timeout, stream, call_id, tool_name, _get_workspace_dir(), args) # noqa E501
             except Exception as e:  # pylint: disable=broad-except
                 error_msg = f"Error executing command in container: {str(e)}"
-                print(color(f"{context_msg} {error_msg}", fg="red"))
-                print(color("Attempting execution on host instead.", fg="yellow"))
+                sync_send_output(f"{context_msg} {error_msg}", OutputStyle.ERROR)
+                sync_send_output("Attempting execution on host instead.", OutputStyle.WARNING)
                 # Switch back to idle mode before fallback execution
                 stop_active_timer()
                 start_idle_timer()
