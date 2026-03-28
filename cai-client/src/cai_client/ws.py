@@ -20,13 +20,13 @@ class CaiWebsocketClient:
     """
     Stateful WebSocket connection for streaming Pentellia I/O interactions.
     """
-    
+
     def __init__(self, session_id: str, renderer: ContentRenderer):
         self.session_id = session_id
         self.renderer = renderer
         self.url = f"{config.ws_url}/ws/session/{session_id}/stream"
         self.ws = None
-        
+
         # Async hooks that REPL can supply for interactive prompting
         self.ask_yn_hook: Callable[[str], Coroutine[Any, Any, bool]] = None
         self.ask_password_hook: Callable[[str], Coroutine[Any, Any, str]] = None
@@ -79,24 +79,22 @@ class CaiWebsocketClient:
     async def _handle_frame(self, data: dict):
         """Dispatches the event to the correct local hook/renderer."""
         msg_type = data.get("type")
-        
+
         if msg_type == "output":
             self.renderer.print_output(data.get("message", ""), data.get("style", "normal"))
-            
+
         elif msg_type == "agent_response":
             self.renderer.print_agent_update(
                 data.get("agent", "CAI"),
                 data.get("message", ""),
                 data.get("streaming", False)
             )
-            
+
         elif msg_type == "system":
             self.renderer.print_system(data.get("message", ""))
 
-        elif msg_type == "error":
-            self.renderer.print_output(data.get("message", ""), "error")
-
-        elif msg_type == "prompt_yn" and self.ask_yn_hook:            prompt_id = data.get("prompt_id")
+        elif msg_type == "prompt_yn" and self.ask_yn_hook:
+            prompt_id = data.get("prompt_id")
             result = await self.ask_yn_hook(data.get("message", ""))
             if self.ws:
                 await self.ws.send(json.dumps({
@@ -104,7 +102,7 @@ class CaiWebsocketClient:
                     "prompt_id": prompt_id,
                     "value": result
                 }))
-                
+
         elif msg_type == "prompt_password" and self.ask_password_hook:
             prompt_id = data.get("prompt_id")
             pwd = await self.ask_password_hook(data.get("message", ""))
@@ -114,7 +112,7 @@ class CaiWebsocketClient:
                     "prompt_id": prompt_id,
                     "value": pwd
                 }))
-                
+
         elif msg_type == "tool_stream":
             event = data.get("event")
             tool_name = data.get("tool_name", "tool")
