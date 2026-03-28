@@ -240,7 +240,7 @@ class CompactCommand(Command):
             "[bold cyan]Compact Command - Memory Summarization[/bold cyan]\n\n"
             f"Current model: [green]{model_info}[/green]\n"
             f"Custom prompt: [green]{'Set' if self.custom_prompt else 'Using default'}[/green]",
-            title="[bold yellow]💡 Compact Settings[/bold yellow]",
+            title="[bold yellow] Compact Settings[/bold yellow]",
             border_style="cyan"
         ))
         
@@ -399,12 +399,12 @@ class CompactCommand(Command):
                 # Perform compaction for this agent
                 if self._perform_compaction(agent_name=display_name):
                     success_count += 1
-                    console.print(f"[green]✓ {display_name} [{agent_id}] compacted successfully[/green]\n")
+                    console.print(f"[green][OK] {display_name} [{agent_id}] compacted successfully[/green]\n")
                     
                     # Clear the isolated history after successful compaction
                     PARALLEL_ISOLATION.replace_isolated_history(agent_id, [])
                 else:
-                    console.print(f"[red]✗ Failed to compact {display_name} [{agent_id}][/red]\n")
+                    console.print(f"[red][X] Failed to compact {display_name} [{agent_id}][/red]\n")
                 
                 # Restore the previous active agent
                 if old_active:
@@ -531,7 +531,7 @@ class CompactCommand(Command):
                 result = MEMORY_COMMAND_INSTANCE.handle_save([memory_name], preserve_history=False)
             
             if result:
-                console.print(f"\n[green]✓ Conversation compacted successfully![/green]")
+                console.print(f"\n[green][OK] Conversation compacted successfully![/green]")
                 console.print("[dim]The memory has been saved and applied to the agent[/dim]")
                 console.print("[dim]Use '/memory list' to see all saved memories[/dim]")
                 
@@ -553,7 +553,7 @@ class CompactCommand(Command):
                 
                 # Reset context usage since we cleared the history
                 os.environ['CAI_CONTEXT_USAGE'] = '0.0'
-                console.print("[green]✓ Conversation history cleared[/green]")
+                console.print("[green][OK] Conversation history cleared[/green]")
                 
                 # Debug: Verify histories are actually cleared
                 if os.getenv("CAI_DEBUG", "1") == "2":

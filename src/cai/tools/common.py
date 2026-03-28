@@ -6,14 +6,22 @@ inside or outside of virtual containers.
 import subprocess  # nosec B404
 import threading
 import os
-import pty
 import signal
 import time
 import uuid
 import sys
 import shlex
-import select
 from wasabi import color  # pylint: disable=import-error
+
+# Unix-only modules — not available on Windows
+import platform as _platform
+_IS_WINDOWS = _platform.system() == "Windows"
+if not _IS_WINDOWS:
+    import pty
+    import select
+else:
+    pty = None  # type: ignore
+    select = None  # type: ignore
 from cai.core.io_provider import sync_send_output, OutputStyle
 from cai.util import format_time, start_active_timer, stop_active_timer, start_idle_timer, stop_idle_timer, cli_print_tool_output
 

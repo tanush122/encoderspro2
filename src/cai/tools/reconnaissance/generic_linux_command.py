@@ -181,34 +181,34 @@ async def generic_linux_command(command: str = "",
         try:
             from cai.cli import ctf_global
             if ctf_global and hasattr(ctf_global, 'get_shell'):
-                env_info.append("🎯 CTF Environment: Active")
+                env_info.append(" CTF Environment: Active")
             else:
-                env_info.append("🎯 CTF Environment: Not available")
+                env_info.append(" CTF Environment: Not available")
         except:
-            env_info.append("🎯 CTF Environment: Not available")
+            env_info.append(" CTF Environment: Not available")
         
         # Check Container environment
         active_container = os.getenv("CAI_ACTIVE_CONTAINER", "")
         if active_container:
-            env_info.append(f"🐳 Container: {active_container[:12]}")
+            env_info.append(f" Container: {active_container[:12]}")
         else:
-            env_info.append("🐳 Container: Not active")
+            env_info.append(" Container: Not active")
         
         # Check SSH environment
         ssh_user = os.getenv('SSH_USER')
         ssh_host = os.getenv('SSH_HOST')
         if ssh_user and ssh_host:
-            env_info.append(f"🔗 SSH: {ssh_user}@{ssh_host}")
+            env_info.append(f" SSH: {ssh_user}@{ssh_host}")
         else:
-            env_info.append("🔗 SSH: Not configured")
+            env_info.append(" SSH: Not configured")
         
         # Check workspace
         try:
             from cai.tools.common import _get_workspace_dir
             workspace = _get_workspace_dir()
-            env_info.append(f"📁 Workspace: {workspace}")
+            env_info.append(f" Workspace: {workspace}")
         except:
-            env_info.append("📁 Workspace: Unknown")
+            env_info.append(" Workspace: Unknown")
         
         return "Current Environment:\n" + "\n".join(env_info)
 

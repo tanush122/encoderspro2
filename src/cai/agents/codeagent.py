@@ -495,7 +495,7 @@ I'll execute your code and show you the results.
             if debug:
                 print(
                     color(
-                        "🧠 Starting code generation...",
+                        ">> Starting code generation...",
                         fg="blue",
                         bold=True))
 
@@ -530,11 +530,11 @@ I'll execute your code and show you the results.
             try:
                 code = parse_code_blobs(model_response)
                 if debug:
-                    print(color("📝 Generated code:", fg="green", bold=True))
+                    print(color(" Generated code:", fg="green", bold=True))
                     print(color(f"```python\n{code}\n```", fg="green"))
                     print(
                         color(
-                            "✅ Code generation completed",
+                            "[OK] Code generation completed",
                             fg="blue",
                             bold=True))
                 return code, completion
@@ -547,7 +547,7 @@ I'll execute your code and show you the results.
                     if debug:
                         print(
                             color(
-                                "📝 Generated code (no code block"
+                                " Generated code (no code block"
                                 "found, but looks like code):",
                                 fg="yellow",
                                 bold=True))
@@ -557,14 +557,14 @@ I'll execute your code and show you the results.
                                 fg="yellow"))
                         print(
                             color(
-                                "✅ Code generation completed",
+                                "[OK] Code generation completed",
                                 fg="blue",
                                 bold=True))
                     return model_response, completion
                 if debug:
                     print(
                         color(
-                            "❌ No code found in model response",
+                            "[X] No code found in model response",
                             fg="red",
                             bold=True))
                 raise  # Re-raise if doesn't look like code
@@ -573,7 +573,7 @@ I'll execute your code and show you the results.
             if debug:
                 print(
                     color(
-                        f"❌ Code generation failed: {str(e)}",
+                        f"[X] Code generation failed: {str(e)}",
                         fg="red",
                         bold=True))
             raise CodeGenerationError(f"Failed to generate code: {str(e)}")  # pylint: disable=raise-missing-from # noqa: E702,E501
@@ -602,7 +602,7 @@ I'll execute your code and show you the results.
             if debug:
                 print(
                     color(
-                        "🚀 Starting code execution...",
+                        " Starting code execution...",
                         fg="blue",
                         bold=True))
 
@@ -615,7 +615,7 @@ I'll execute your code and show you the results.
 
             # Execute the code with timeout
             if debug:
-                print(color("⚙️ Executing code...", fg="cyan"))
+                print(color(" Executing code...", fg="cyan"))
 
             # Check if we're on a Unix-like system (Linux, macOS) or Windows
             # as the timeout implementation differs
@@ -652,7 +652,7 @@ I'll execute your code and show you the results.
                     if debug:
                         print(
                             color(
-                                "⏱️ Code execution timed out:",
+                                "⏱ Code execution timed out:",
                                 fg="red",
                                 bold=True))
                         print(color(f"{timeout_message}", fg="red"))
@@ -660,7 +660,7 @@ I'll execute your code and show you the results.
                         if execution_logs:
                             print(
                                 color(
-                                    "📋 Logs before timeout:",
+                                    " Logs before timeout:",
                                     fg="yellow",
                                     bold=True))
                             print(color(f"{execution_logs}", fg="yellow"))
@@ -733,7 +733,7 @@ I'll execute your code and show you the results.
                     if debug:
                         print(
                             color(
-                                "⏱️ Code execution timed out:",
+                                "⏱ Code execution timed out:",
                                 fg="red",
                                 bold=True))
                         print(color(f"{timeout_message}", fg="red"))
@@ -741,7 +741,7 @@ I'll execute your code and show you the results.
                         if execution_logs:
                             print(
                                 color(
-                                    "📋 Logs before timeout:",
+                                    " Logs before timeout:",
                                     fg="yellow",
                                     bold=True))
                             print(color(f"{execution_logs}", fg="yellow"))
@@ -775,7 +775,7 @@ I'll execute your code and show you the results.
                     if debug:
                         print(
                             color(
-                                "❌ Code execution failed:",
+                                "[X] Code execution failed:",
                                 fg="red",
                                 bold=True))
                         print(color(f"{error_message}", fg="red"))
@@ -783,7 +783,7 @@ I'll execute your code and show you the results.
                         if execution_logs:
                             print(
                                 color(
-                                    "📋 Logs before error:",
+                                    " Logs before error:",
                                     fg="yellow",
                                     bold=True))
                             print(color(f"{execution_logs}", fg="yellow"))
@@ -806,24 +806,24 @@ I'll execute your code and show you the results.
 
             # Print execution results with color if debug is enabled
             if debug:
-                print(color("📊 Execution results:", fg="green", bold=True))
+                print(color(" Execution results:", fg="green", bold=True))
                 if execution_logs:
-                    print(color("📋 Logs:", fg="cyan", bold=True))
+                    print(color(" Logs:", fg="cyan", bold=True))
                     print(color(f"{execution_logs}", fg="cyan"))
 
-                print(color("🔍 Output:", fg="yellow", bold=True))
+                print(color(" Output:", fg="yellow", bold=True))
                 print(color(f"{truncate_content(str(output))}", fg="yellow"))
 
                 if is_final_answer:
                     print(
                         color(
-                            "🏁 Final answer provided",
+                            " Final answer provided",
                             fg="green",
                             bold=True))
 
                 print(
                     color(
-                        "✅ Code execution completed",
+                        "[OK] Code execution completed",
                         fg="blue",
                         bold=True))
 
@@ -845,13 +845,13 @@ I'll execute your code and show you the results.
 
             error_message = f"Code execution failed: {type(e).__name__}: {str(e)}"
             if debug:
-                print(color("❌ Code execution failed:", fg="red", bold=True))
+                print(color("[X] Code execution failed:", fg="red", bold=True))
                 print(color(f"{error_message}", fg="red"))
 
                 if execution_logs:
                     print(
                         color(
-                            "📋 Logs before error:",
+                            " Logs before error:",
                             fg="yellow",
                             bold=True))
                     print(color(f"{execution_logs}", fg="yellow"))
@@ -904,7 +904,7 @@ I'll execute your code and show you the results.
             # Handle any exceptions that might occur during execution
             error_message = f"Agent execution failed: {type(e).__name__}: {str(e)}"
             if debug:
-                print(color("❌ Agent execution failed:", fg="red", bold=True))
+                print(color("[X] Agent execution failed:", fg="red", bold=True))
                 print(color(f"{error_message}", fg="red"))
 
             return Result(

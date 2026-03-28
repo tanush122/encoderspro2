@@ -70,7 +70,7 @@ class CostCommand(Command):
 
     def handle_summary(self, args: Optional[List[str]] = None) -> bool:
         """Display cost summary including current session and global totals."""
-        console.print("\n[bold cyan]💰 CAI Usage Cost Summary[/bold cyan]")
+        console.print("\n[bold cyan] CAI Usage Cost Summary[/bold cyan]")
         console.print("=" * 40)
         
         # Current Session Panel
@@ -201,7 +201,7 @@ class CostCommand(Command):
         for model, cost in top_models[:3]:  # Show top 3
             if max_cost > 0:
                 bar_length = int((cost / max_cost) * 30)
-                bar = "█" * bar_length
+                bar = "" * bar_length
             else:
                 bar = ""
             
@@ -289,7 +289,7 @@ class CostCommand(Command):
                 cost = stats.get("total_cost", 0)
                 percentage = (cost / total_cost * 100) if total_cost > 0 else 0
                 bar_length = int(percentage / 2)  # Scale to 50 chars max
-                bar = "█" * bar_length
+                bar = "" * bar_length
                 console.print(f"  {model:<25} {bar:<25} {percentage:>5.1f}%")
         
         return True

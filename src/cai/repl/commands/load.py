@@ -564,11 +564,11 @@ class LoadCommand(Command):
                     os.environ['CAI_CONTEXT_USAGE'] = '0.0'
                     for msg in final_history:
                         model_instance.add_to_message_history(msg)
-                    console.print(f"[green]✓ Updated {agent_name} - added {len(unique_messages)} new messages[/green]")
+                    console.print(f"[green][OK] Updated {agent_name} - added {len(unique_messages)} new messages[/green]")
                 else:
                     # No active instance, store in persistent history
                     PERSISTENT_MESSAGE_HISTORIES[agent_name] = final_history
-                    console.print(f"[green]✓ Updated {agent_name} (persistent) - added {len(unique_messages)} new messages[/green]")
+                    console.print(f"[green][OK] Updated {agent_name} (persistent) - added {len(unique_messages)} new messages[/green]")
                 
                 # Also update AGENT_MANAGER - using _message_history directly to avoid registration
                 AGENT_MANAGER._message_history[agent_name] = final_history
@@ -972,7 +972,7 @@ class LoadCommand(Command):
                             AGENT_MANAGER._message_history[instance_name] = messages[:]
                     
                     loaded_agents.append(f"{instance_name} [{agent_id}]")
-                    console.print(f"[green]✓ Loaded into {instance_name} [{agent_id}][/green]")
+                    console.print(f"[green][OK] Loaded into {instance_name} [{agent_id}][/green]")
             
             console.print(f"\n[bold green]Successfully loaded {len(messages)} messages into {len(loaded_agents)} agents[/bold green]")
             

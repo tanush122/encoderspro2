@@ -457,7 +457,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
             # Register the memory in the index
             self._register_memory(memory_id, memory_name)
             
-            console.print(f"[green]✓ Saved memory: {memory_name} (ID: {memory_id})[/green]")
+            console.print(f"[green][OK] Saved memory: {memory_name} (ID: {memory_id})[/green]")
             
             # Automatically apply the memory to the agent's system prompt
             if agent_name not in COMPACTED_SUMMARIES:
@@ -467,7 +467,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
             # Clear existing memories and add new one (maintain single memory behavior for save)
             COMPACTED_SUMMARIES[agent_name] = [summary]
             APPLIED_MEMORY_IDS[agent_name] = [memory_id]
-            console.print(f"[green]✓ Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
+            console.print(f"[green][OK] Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
             os.environ['CAI_MEMORY'] = 'true' 
             
             # Reload the agent with the new memory
@@ -480,7 +480,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 border_style="green"
             ))
         else:
-            console.print(f"[red]✗ Failed to save memory[/red]")
+            console.print(f"[red][X] Failed to save memory[/red]")
             
         return True
     
@@ -595,9 +595,9 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 # Store the memory ID for this agent
                 if memory_id:
                     APPLIED_MEMORY_IDS[agent_name].append(memory_id)
-                    console.print(f"[green]✓ Applied memory {memory_id} to {agent_name}[/green]")
+                    console.print(f"[green][OK] Applied memory {memory_id} to {agent_name}[/green]")
                 else:
-                    console.print(f"[green]✓ Applied memory '{memory_identifier}' to {agent_name}[/green]")
+                    console.print(f"[green][OK] Applied memory '{memory_identifier}' to {agent_name}[/green]")
                 
                 # Reload the agent to apply the memory to system prompt
                 self._reload_agent_with_memory(agent_name)
@@ -704,7 +704,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
             if memory_id:
                 self._unregister_memory(memory_id)
             
-            console.print(f"[green]✓ Deleted memory '{display_name}'[/green]")
+            console.print(f"[green][OK] Deleted memory '{display_name}'[/green]")
         else:
             console.print("[dim]Cancelled[/dim]")
         
@@ -777,7 +777,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 
                 if summary.strip():
                     summaries.append(f"### Memory: {identifier}\n{summary.strip()}")
-                    console.print(f"[green]✓ Loaded memory '{identifier}'[/green]")
+                    console.print(f"[green][OK] Loaded memory '{identifier}'[/green]")
                 else:
                     console.print(f"[yellow]Warning: No summary found in memory '{identifier}'[/yellow]")
                     
@@ -824,7 +824,7 @@ Model: Merged from {len(memory_identifiers)} memories
         # Register the memory in the index
         self._register_memory(memory_id, output_name)
         
-        console.print(f"\n[bold green]✓ Successfully merged {len(memory_identifiers)} memories into '{output_name}' (ID: {memory_id})[/bold green]")
+        console.print(f"\n[bold green][OK] Successfully merged {len(memory_identifiers)} memories into '{output_name}' (ID: {memory_id})[/bold green]")
         
         # Show merged memory panel
         console.print(Panel(
@@ -846,7 +846,7 @@ Model: Merged from {len(memory_identifiers)} memories
                 # Append the merged memory
                 COMPACTED_SUMMARIES[agent_name].append(combined_summary)
                 APPLIED_MEMORY_IDS[agent_name].append(memory_id)
-                console.print(f"[green]✓ Applied merged memory {memory_id} to {agent_name}[/green]")
+                console.print(f"[green][OK] Applied merged memory {memory_id} to {agent_name}[/green]")
                 # Reload the agent with the new memory
                 self._reload_agent_with_memory(agent_name)
             else:
@@ -963,7 +963,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 self._register_memory(memory_id, memory_name)
 
                 os.environ['CAI_MEMORY'] = 'true'
-                console.print(f"[green]✓ Saved memory: {memory_name} (ID: {memory_id})[/green]")
+                console.print(f"[green][OK] Saved memory: {memory_name} (ID: {memory_id})[/green]")
                 
                 # Automatically apply the memory to the agent's system prompt
                 if agent_name not in COMPACTED_SUMMARIES:
@@ -973,7 +973,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 # Clear existing memories and add new one (maintain single memory behavior for compact all)
                 COMPACTED_SUMMARIES[agent_name] = [summary]
                 APPLIED_MEMORY_IDS[agent_name] = [memory_id]
-                console.print(f"[green]✓ Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
+                console.print(f"[green][OK] Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
                 
                 # Clear the agent's history after saving
                 self._clear_agent_history(agent_name)
@@ -981,7 +981,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 # Reload the agent with the new memory
                 self._reload_agent_with_memory(agent_name)
             else:
-                console.print(f"[red]✗ Failed to compact {agent_name}[/red]")
+                console.print(f"[red][X] Failed to compact {agent_name}[/red]")
         
         console.print("\n[bold green]All agents compacted and saved as memories[/bold green]")
         return True
@@ -1066,7 +1066,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
             # Register the memory in the index
             self._register_memory(memory_id, memory_name)
             
-            console.print(f"[green]✓ Saved memory: {memory_name} (ID: {memory_id})[/green]")
+            console.print(f"[green][OK] Saved memory: {memory_name} (ID: {memory_id})[/green]")
             os.environ['CAI_MEMORY'] = 'true'
             # Automatically apply the memory to the agent's system prompt
             if agent_name not in COMPACTED_SUMMARIES:
@@ -1076,13 +1076,13 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
             # Clear existing memories and add new one (maintain single memory behavior for compact single)
             COMPACTED_SUMMARIES[agent_name] = [summary]
             APPLIED_MEMORY_IDS[agent_name] = [memory_id]
-            console.print(f"[green]✓ Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
+            console.print(f"[green][OK] Memory {memory_id} automatically applied to {agent_name}'s system prompt[/green]")
             
             # Ask if user wants to clear history
             clear = console.input("\nClear agent history after compaction? (y/N): ")
             if clear.lower() == 'y':
                 self._clear_agent_history(agent_name)
-                console.print(f"[green]✓ Cleared history for {agent_name}[/green]")
+                console.print(f"[green][OK] Cleared history for {agent_name}[/green]")
             
             # Reload the agent with the new memory
             self._reload_agent_with_memory(agent_name, preserve_history=preserve_history)
@@ -1094,7 +1094,7 @@ Model: {get_compact_model() or os.environ.get("CAI_MODEL", "gpt-4")}
                 border_style="green"
             ))
         else:
-            console.print(f"[red]✗ Failed to compact {agent_name}[/red]")
+            console.print(f"[red][X] Failed to compact {agent_name}[/red]")
             
         return True
     
@@ -1447,7 +1447,7 @@ This session is being continued from a previous conversation that ran out of con
                 except:
                     pass
             
-            console.print(f"[green]✓ Reloaded agent '{agent_name}' with memory applied[/green]")
+            console.print(f"[green][OK] Reloaded agent '{agent_name}' with memory applied[/green]")
             console.print("[dim]The memory is now included in the agent's system prompt[/dim]")
             
         except Exception as e:
@@ -1483,7 +1483,7 @@ This session is being continued from a previous conversation that ran out of con
                 del APPLIED_MEMORY_IDS[agent_name]
                 if agent_name in COMPACTED_SUMMARIES:
                     del COMPACTED_SUMMARIES[agent_name]
-                console.print(f"[green]✓ Removed memory {memory_id} from {agent_name}[/green]")
+                console.print(f"[green][OK] Removed memory {memory_id} from {agent_name}[/green]")
                 self._reload_agent_with_memory(agent_name)
                 return True
             else:
@@ -1507,7 +1507,7 @@ This session is being continued from a previous conversation that ran out of con
             if agent_name in COMPACTED_SUMMARIES:
                 del COMPACTED_SUMMARIES[agent_name]
         
-        console.print(f"[green]✓ Removed memory {memory_id} from {agent_name}[/green]")
+        console.print(f"[green][OK] Removed memory {memory_id} from {agent_name}[/green]")
         self._reload_agent_with_memory(agent_name)
         
         return True
@@ -1540,7 +1540,7 @@ This session is being continued from a previous conversation that ran out of con
             del APPLIED_MEMORY_IDS[agent_name]
             if agent_name in COMPACTED_SUMMARIES:
                 del COMPACTED_SUMMARIES[agent_name]
-            console.print(f"[green]✓ Cleared all memories from {agent_name}[/green]")
+            console.print(f"[green][OK] Cleared all memories from {agent_name}[/green]")
             self._reload_agent_with_memory(agent_name)
         else:
             console.print("[dim]Cancelled[/dim]")

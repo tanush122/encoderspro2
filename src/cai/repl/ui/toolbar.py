@@ -89,7 +89,7 @@ def update_toolbar_in_background():
         if container_id:
             active_env_name, active_env_icon, active_env_color = get_container_info(container_id)
         else:
-            active_env_name, active_env_icon, active_env_color = "Host System", "💻", "ansiblue"
+            active_env_name, active_env_icon, active_env_color = "Host System", "", "ansiblue"
 
 
         # Get Ollama information
@@ -143,36 +143,36 @@ def update_toolbar_in_background():
         # Determine auto-compact display based on usage
         if auto_compact:
             if context_usage >= 0.8:  # Above 80%
-                auto_compact_str = f"⚠️ {int(context_usage * 100)}%"
+                auto_compact_str = f" {int(context_usage * 100)}%"
                 auto_compact_color = "ansired"  # Red for warning
                 # Show warning if not already shown
                 if not toolbar_cache.get('context_warning_shown', False) and context_usage > 0:
                     toolbar_cache['context_warning_shown'] = True
             elif context_usage >= 0.6:  # Above 60%
-                auto_compact_str = f"✓ {int(context_usage * 100)}%"
+                auto_compact_str = f"[OK] {int(context_usage * 100)}%"
                 auto_compact_color = "ansiyellow"  # Yellow for caution
             elif context_usage > 0:  # Show percentage if available
-                auto_compact_str = f"✓ {int(context_usage * 100)}%"
+                auto_compact_str = f"[OK] {int(context_usage * 100)}%"
                 auto_compact_color = "ansigreen"
             else:
-                auto_compact_str = "✓"
+                auto_compact_str = "[OK]"
                 auto_compact_color = "ansigreen"
         else:
             if context_usage >= 0.8:  # Warning even when disabled
-                auto_compact_str = f"✗ {int(context_usage * 100)}%!"
+                auto_compact_str = f"[X] {int(context_usage * 100)}%!"
                 auto_compact_color = "ansired"
             else:
-                auto_compact_str = "✗"
+                auto_compact_str = "[X]"
                 auto_compact_color = "ansired"
         
         # Get memory status
         memory_enabled = os.getenv('CAI_MEMORY', 'false').lower() == 'true'
-        memory_str = "✓"  if memory_enabled else "✗"
+        memory_str = "[OK]"  if memory_enabled else "[X]"
         memory_color = "ansigreen" if memory_enabled else "ansigray"
         
         # Get streaming status
         streaming_enabled = os.getenv('CAI_STREAM', 'false').lower() == 'true'
-        stream_str = "✓" if streaming_enabled else "✗"
+        stream_str = "[OK]" if streaming_enabled else "[X]"
         stream_color = "ansigreen" if streaming_enabled else "ansigray"
         
         # Get parallel agent count
@@ -181,7 +181,7 @@ def update_toolbar_in_background():
         
         # Get tracing status
         tracing_enabled = os.getenv('CAI_TRACING', 'false').lower() == 'true'
-        trace_str = "✓" if tracing_enabled else "✗"
+        trace_str = "[OK]" if tracing_enabled else "[X]"
         trace_color = "ansigreen" if tracing_enabled else "ansigray"
         
         # Get terminal width to decide on toolbar format
@@ -306,13 +306,13 @@ def get_container_info(container_id):
         ).stdout.strip()
 
         # Determine the appropriate icon and color based on the image type.
-        icon = "🐳"
+        icon = ""
         color = "ansigreen"
 
         if "kali" in image.lower() or "parrot" in image.lower():
-            icon = "🔒"
+            icon = ""
         elif "cai" in image.lower():
-            icon = "⭐"
+            icon = ""
 
         # Check whether the container is currently running.
         running = subprocess.run(
@@ -327,4 +327,4 @@ def get_container_info(container_id):
         return image, icon, color
 
     except Exception:
-        return f"Container {container_id[:12]}", "🐳", "ansiyellow"
+        return f"Container {container_id[:12]}", "", "ansiyellow"

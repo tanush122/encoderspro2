@@ -65,9 +65,8 @@ from rich.console import Console
 from rich.markdown import Markdown
 from rich.table import Table
 
-# Local imports
-from cai.agents import get_agent_by_name, get_available_agents
 from cai.repl.commands.base import Command, register_command
+
 from cai.sdk.agents.mcp import (
     MCPServer,
     MCPServerSse,
@@ -749,7 +748,7 @@ Example: `/mcp add burp 13`
             # Store the server globally
             _GLOBAL_MCP_SERVERS[name] = server
 
-            console.print(f"[green]✓ Connected to SSE server '{name}' at {url}[/green]")
+            console.print(f"[green][OK] Connected to SSE server '{name}' at {url}[/green]")
             console.print(f"Available tools: {len(tools)}")
 
             # Show some tool names if available
@@ -806,7 +805,7 @@ Example: `/mcp add burp 13`
             # Store the server globally
             _GLOBAL_MCP_SERVERS[name] = server
 
-            console.print(f"[green]✓ Started stdio server '{name}'[/green]")
+            console.print(f"[green][OK] Started stdio server '{name}'[/green]")
             console.print(f"Available tools: {len(tools)}")
 
             # Show some tool names if available
@@ -901,6 +900,7 @@ Example: `/mcp add burp 13`
 
         # Get the agent
         try:
+            from cai.agents import get_available_agents
             agent = get_available_agents()[agent_identifier]
             agent_display_name = getattr(agent, "name", agent_identifier)
         except KeyError:
@@ -944,7 +944,7 @@ Example: `/mcp add burp 13`
                     # Try to reconnect
                     await server.connect()
                     tools = await server.list_tools()
-                    console.print(f"[green]✓ Reconnected to server '{server_name}'[/green]")
+                    console.print(f"[green][OK] Reconnected to server '{server_name}'[/green]")
                     return tools
 
             # Validate the connection and get tools
@@ -994,6 +994,7 @@ Example: `/mcp add burp 13`
                 agent_real_name = agent_identifier.lower()
             else:
                 # It's an index, get the actual agent name
+                from cai.agents import get_available_agents
                 agents = get_available_agents()
                 agent_list = list(agents.items())
                 idx = int(agent_identifier)
@@ -1034,7 +1035,7 @@ Example: `/mcp add burp 13`
             console.print("[cyan]Testing MCP tool connectivity...[/cyan]")
             try:
                 if tools:
-                    console.print("[green]✓ MCP tools are ready for use![/green]")
+                    console.print("[green][OK] MCP tools are ready for use![/green]")
                 else:
                     console.print("[yellow]Warning: No tools available from server[/yellow]")
             except Exception as e:
@@ -1077,7 +1078,7 @@ Example: `/mcp add burp 13`
             self._run_async(cleanup_server())
             del _GLOBAL_MCP_SERVERS[server_name]
             _SERVER_INVOCATION_LOCKS.pop(server_name, None)
-            console.print(f"[green]✓ Removed MCP server '{server_name}'[/green]")
+            console.print(f"[green][OK] Removed MCP server '{server_name}'[/green]")
             return True
         except Exception as e:
             console.print(f"[red]Error removing server: {e}[/red]")
@@ -1121,13 +1122,13 @@ Example: `/mcp add burp 13`
                     return len(tools), None
 
                 tools_count, error = self._run_async(test_connection())
-                status = "[green]✓ Healthy[/green]"
+                status = "[green][OK] Healthy[/green]"
                 tools_str = str(tools_count)
                 details = "Connection active"
                 healthy_count += 1
 
             except Exception as e:
-                status = "[red]✗ Error[/red]"
+                status = "[red][X] Error[/red]"
                 tools_str = "N/A"
                 details = f"Error: {str(e)[:50]}..."
 
@@ -1141,13 +1142,13 @@ Example: `/mcp add burp 13`
                         return len(tools)
 
                     tools_count = self._run_async(reconnect())
-                    status = "[green]✓ Reconnected[/green]"
+                    status = "[green][OK] Reconnected[/green]"
                     tools_str = str(tools_count)
                     details = "Reconnected successfully"
                     healthy_count += 1
 
                 except Exception as reconnect_error:
-                    status = "[red]✗ Failed[/red]"
+                    status = "[red][X] Failed[/red]"
                     details = f"Reconnect failed: {str(reconnect_error)[:30]}..."
 
             table.add_row(name, server_type, status, tools_str, details)
@@ -1157,11 +1158,11 @@ Example: `/mcp add burp 13`
         # Summary
         total_servers = len(_GLOBAL_MCP_SERVERS)
         if healthy_count == total_servers:
-            console.print(f"[green]✓ All {total_servers} MCP servers are healthy[/green]")
+            console.print(f"[green][OK] All {total_servers} MCP servers are healthy[/green]")
         else:
             failed_count = total_servers - healthy_count
             console.print(
-                f"[yellow]⚠ {healthy_count}/{total_servers} servers healthy, {failed_count} failed[/yellow]"
+                f"[yellow] {healthy_count}/{total_servers} servers healthy, {failed_count} failed[/yellow]"
             )
 
         return True
@@ -1232,6 +1233,7 @@ Example: `/mcp add burp 13`
             
         table = Table(title="Agent-MCP Associations")
         table.add_column("Agent", style="cyan")
+        from cai.agents import get_available_agents
         table.add_column("MCP Servers", style="magenta")
         table.add_column("Total Tools", style="yellow")
         
@@ -1287,7 +1289,7 @@ Example: `/mcp add burp 13`
                 # Test 1: List tools
                 console.print("[yellow]Test 1: Listing tools...[/yellow]")
                 tools = await server.list_tools()
-                console.print(f"[green]✓ Found {len(tools)} tools[/green]")
+                console.print(f"[green][OK] Found {len(tools)} tools[/green]")
                 
                 # Test 2: Test a simple tool if available
                 if tools:
@@ -1298,11 +1300,11 @@ Example: `/mcp add burp 13`
                     try:
                         # Use empty input for testing
                         result = await server.call_tool(test_tool.name, {})
-                        console.print(f"[green]✓ Tool invocation successful[/green]")
+                        console.print(f"[green][OK] Tool invocation successful[/green]")
                         if result and result.content:
                             console.print(f"[dim]Result preview: {str(result.content[0])[:100]}...[/dim]")
                     except Exception as tool_error:
-                        console.print(f"[yellow]⚠ Tool test failed (this is normal for tools requiring input)[/yellow]")
+                        console.print(f"[yellow] Tool test failed (this is normal for tools requiring input)[/yellow]")
                         console.print(f"[dim]Error: {str(tool_error)[:100]}[/dim]")
                 
                 # Test 3: Test reconnection
@@ -1311,16 +1313,16 @@ Example: `/mcp add burp 13`
                     old_session = server.session
                     server.session = None
                 await server.connect()
-                console.print("[green]✓ Reconnection successful[/green]")
+                console.print("[green][OK] Reconnection successful[/green]")
                 
                 return True
             
             self._run_async(test_server())
-            console.print(f"[green]✓ All tests passed for server '{server_name}'[/green]")
+            console.print(f"[green][OK] All tests passed for server '{server_name}'[/green]")
             return True
             
         except Exception as e:
-            console.print(f"[red]✗ Test failed: {type(e).__name__}: {str(e)}[/red]")
+            console.print(f"[red][X] Test failed: {type(e).__name__}: {str(e)}[/red]")
             return False
 
 

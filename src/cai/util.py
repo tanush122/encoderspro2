@@ -937,7 +937,7 @@ def visualize_agent_graph(start_agent):
         console.print("[red]No agent provided to visualize.[/red]")
         return
 
-    tree = Tree(f"🤖 {start_agent.name} (Current Agent)", guide_style="bold blue")
+    tree = Tree(f" {start_agent.name} (Current Agent)", guide_style="bold blue")
 
     visited = set()
     agent_nodes = {}
@@ -1011,7 +1011,7 @@ def visualize_agent_graph(start_agent):
         if mcp_tools:
             for tool in mcp_tools:
                 tool_name = getattr(tool, "name", None) or getattr(tool, "__name__", "")
-                tools_node.add(f"[magenta]🔌 {tool_name}[/magenta]")
+                tools_node.add(f"[magenta] {tool_name}[/magenta]")
 
         # Add a summary line if we have both types
         if regular_tools and mcp_tools:
@@ -1035,7 +1035,7 @@ def visualize_agent_graph(start_agent):
                 try:
                     next_agent = handoff_fn()
                     if next_agent:
-                        transfer_node = transfers_node.add(f"🤖 {next_agent.name}")
+                        transfer_node = transfers_node.add(f" {next_agent.name}")
                         add_agent_node(next_agent, transfer_node, True)
                 except Exception:
                     continue
@@ -1059,13 +1059,13 @@ def visualize_agent_graph(start_agent):
 
                     if next_agent:
                         transfer_node = transfers_node.add(
-                            f"🤖 {handoff_name} via {handoff_fn.tool_name}"
+                            f" {handoff_name} via {handoff_fn.tool_name}"
                         )
                         add_agent_node(next_agent, transfer_node, True)
                     else:
                         # If we can't find the agent, just show the name
                         transfers_node.add(
-                            f"[yellow]🤖 {handoff_name} via {handoff_fn.tool_name}[/yellow]"
+                            f"[yellow] {handoff_name} via {handoff_fn.tool_name}[/yellow]"
                         )
                 except Exception as e:
                     transfers_node.add(f"[red]Error: {str(e)}[/red]")
@@ -1073,7 +1073,7 @@ def visualize_agent_graph(start_agent):
                 # Handle dictionary handoff objects
                 handoff_name = handoff_fn["agent_name"]
                 tool_name = handoff_fn.get("tool_name", f"transfer_to_{handoff_name}")
-                transfers_node.add(f"[yellow]🤖 {handoff_name} via {tool_name}[/yellow]")
+                transfers_node.add(f"[yellow] {handoff_name} via {tool_name}[/yellow]")
 
         return node
 
@@ -1583,13 +1583,13 @@ def _create_token_display(
 
     # Context indicator
     if context_pct < 50:
-        indicator = "🟩"
+        indicator = "[G]"
         color_local = "green"
     elif context_pct < 80:
-        indicator = "🟨"
+        indicator = "[Y]"
         color_local = "yellow"
     else:
-        indicator = "🟥"
+        indicator = "[R]"
         color_local = "red"
 
     tokens_text.append(f"{indicator}", style=color_local)
@@ -2248,13 +2248,13 @@ def update_agent_streaming_content(context, text_delta, token_stats=None):
                 model_name = context.get("model", os.environ.get("CAI_MODEL", "alias1"))
                 context_pct = input_tokens / get_model_input_tokens(model_name) * 100
                 if context_pct < 50:
-                    indicator = "🟩"
+                    indicator = "[G]"
                     color = "green"
                 elif context_pct < 80:
-                    indicator = "🟨"
+                    indicator = "[Y]"
                     color = "yellow"
                 else:
-                    indicator = "🟥"
+                    indicator = "[R]"
                     color = "red"
                 footer_stats.append(f" {indicator} {context_pct:.1f}%", style=f"bold {color}")
 
@@ -2405,11 +2405,11 @@ def finish_agent_streaming(context, final_stats=None):
                 # Añadir un indicador de uso de contexto
                 context_pct = interaction_input_tokens / get_model_input_tokens(model_name) * 100
                 if context_pct < 50:
-                    indicator = "🟩"
+                    indicator = "[G]"
                 elif context_pct < 80:
-                    indicator = "🟨"
+                    indicator = "[Y]"
                 else:
-                    indicator = "🟥"
+                    indicator = "[R]"
                 compact_tokens.append(f"{indicator} {context_pct:.1f}%", style="bold")
 
         # Add the compact token info to the footer
@@ -3768,7 +3768,7 @@ def _print_simple_tool_output(tool_name, args, output, execution_info=None, toke
 
             # Show context usage
             context_pct = interaction_input_tokens / get_model_input_tokens(model) * 100
-            indicator = "🟩" if context_pct < 50 else "🟨" if context_pct < 80 else "🟥"
+            indicator = "[G]" if context_pct < 50 else "[Y]" if context_pct < 80 else "[R]"
             print(color(f"  Context: {context_pct:.1f}% {indicator}", fg="cyan"))
 
     # Truncate output if it's too long
@@ -4476,7 +4476,7 @@ def create_claude_thinking_context(agent_name, counter, model):
 
         # Create the thinking panel header
         header = Text()
-        header.append("🧠 ", style="bold yellow")
+        header.append(">> ", style="bold yellow")
         header.append(f"{model_display} Reasoning [{counter}]", style="bold yellow")
         header.append(f" | {agent_name}", style="bold cyan")
         header.append(f" | {timestamp}", style="dim")
@@ -4487,7 +4487,7 @@ def create_claude_thinking_context(agent_name, counter, model):
         # Create the panel for thinking
         panel = Panel(
             Group(header, Text("\n"), thinking_content),
-            title=f"[bold yellow]🧠 {model_display} Thinking Process[/bold yellow]",
+            title=f"[bold yellow]>> {model_display} Thinking Process[/bold yellow]",
             border_style="yellow",
             box=ROUNDED,
             padding=(1, 2),
@@ -4567,7 +4567,7 @@ def update_claude_thinking_content(context, thinking_delta):
         # Update the panel content
         updated_panel = Panel(
             Group(context["header"], Text("\n"), thinking_display),
-            title=f"[bold yellow]🧠 {model_display} Thinking Process[/bold yellow]",
+            title=f"[bold yellow]>> {model_display} Thinking Process[/bold yellow]",
             border_style="yellow",
             box=ROUNDED,
             padding=(1, 2),
@@ -4624,7 +4624,7 @@ def finish_claude_thinking_display(context):
 
         # Add final formatting to show completion
         final_header = Text()
-        final_header.append("🧠 ", style="bold green")
+        final_header.append(">> ", style="bold green")
         final_header.append(f"{model_display} Reasoning Complete", style="bold green")
         final_header.append(f" | {context['agent_name']}", style="bold cyan")
         final_header.append(f" | {context['timestamp']}", style="dim")
@@ -4647,7 +4647,7 @@ def finish_claude_thinking_display(context):
         # Create final panel
         final_panel = Panel(
             Group(final_header, Text("\n"), final_thinking_display),
-            title=f"[bold green]🧠 {model_display} Thinking Complete[/bold green]",
+            title=f"[bold green]>> {model_display} Thinking Complete[/bold green]",
             border_style="green",
             box=ROUNDED,
             padding=(1, 2),
@@ -4743,12 +4743,14 @@ def print_claude_reasoning_simple(reasoning_content, agent_name, model_name):
     else:
         model_display = "AI"
 
-    # Simple text output without Rich formatting
+    # Route to logger in server mode to avoid blocking asyncio event loop
+    # (synchronous print() to a pipe-backed stdout can block when the pipe
+    # buffer fills, freezing the entire event loop during LLM streaming).
+    import logging as _logging
+    _logger = _logging.getLogger(__name__)
     timestamp = datetime.now().strftime("%H:%M:%S")
-    print(f"\n🧠 {model_display} Reasoning | {agent_name} | {model_name} | {timestamp}")
-    print("=" * 60)
-    print(reasoning_content)
-    print("=" * 60 + "\n")
+    header = f"\n>> {model_display} Reasoning | {agent_name} | {model_name} | {timestamp}"
+    _logger.debug("%s\n%s\n%s\n%s", header, "=" * 60, reasoning_content, "=" * 60)
 
 
 def start_claude_thinking_if_applicable(model_name, agent_name, counter):

@@ -46,7 +46,22 @@ def create_generic_agent_factory(
             model_name = os.environ.get("CAI_MODEL", "alias1")
             
             
-        api_key = os.getenv("OPENAI_API_KEY", "sk-placeholder-key-for-local-models")
+        # Pick the right API key based on the model provider prefix.
+        # The AsyncOpenAI client is used for tracing / metadata only when
+        # using litellm paths; passing the wrong key causes 401 errors.
+        model_lower = (model_name or "").lower()
+        if model_lower.startswith("groq/"):
+            api_key = os.getenv("GROQ_API_KEY", os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+        elif model_lower.startswith(("claude/", "anthropic/")):
+            api_key = os.getenv("ANTHROPIC_API_KEY", os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+        elif model_lower.startswith("gemini/"):
+            api_key = os.getenv("GEMINI_API_KEY", os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+        elif model_lower.startswith("deepseek/"):
+            api_key = os.getenv("DEEPSEEK_API_KEY", os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+        elif "alias" in model_lower:
+            api_key = os.getenv("ALIAS_API_KEY", os.getenv("OPENAI_API_KEY", "sk-placeholder"))
+        else:
+            api_key = os.getenv("OPENAI_API_KEY", "sk-placeholder-key-for-local-models")
 
         # Create a new model instance with the original agent name
         # Custom name is only for display purposes, not for the model

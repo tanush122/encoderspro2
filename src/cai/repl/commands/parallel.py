@@ -235,9 +235,9 @@ class ParallelCommand(Command):
                 model_info = f" [{config.model}]" if config.model else " [default]"
                 unified_info = " [unified]" if config.unified_context else ""
                 prompt_info = (
-                    f"\n    └─ Prompt: {config.prompt[:50]}..."
+                    f"\n     Prompt: {config.prompt[:50]}..."
                     if config.prompt and len(config.prompt) > 50
-                    else f"\n    └─ Prompt: {config.prompt}"
+                    else f"\n     Prompt: {config.prompt}"
                     if config.prompt
                     else ""
                 )
@@ -1406,11 +1406,11 @@ class ParallelCommand(Command):
                 os.environ['CAI_CONTEXT_USAGE'] = '0.0'
                 for msg in final_history:
                     existing_model.add_to_message_history(msg)
-                console.print(f"[green]✓ Updated {agent_name} (active instance)[/green]")
+                console.print(f"[green][OK] Updated {agent_name} (active instance)[/green]")
             else:
                 # Store in persistent history
                 PERSISTENT_MESSAGE_HISTORIES[agent_name] = final_history
-                console.print(f"[green]✓ Updated {agent_name} (persistent storage)[/green]")
+                console.print(f"[green][OK] Updated {agent_name} (persistent storage)[/green]")
             
             # Also update in AGENT_MANAGER if needed
             from cai.sdk.agents.simple_agent_manager import AGENT_MANAGER

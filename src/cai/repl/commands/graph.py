@@ -257,7 +257,7 @@ class GraphCommand(Command):
                     )
                     lines.append(panel)
                     if i < len(node_list) - 1:
-                        lines.append("[dim]   │\n   │\n   ▼[/dim]")
+                        lines.append("[dim]   \n   \n   [/dim]")
                 return lines
             
             console.print(f"\n[bold]Conversation Graph for {agent_name}:[/bold]")
@@ -490,7 +490,7 @@ class GraphCommand(Command):
                         # Compact box representation with turn number (except for user)
                         if turn_number == 0 or role == "User":
                             # No turn number for user messages
-                            graph_lines.append(f"[cyan]● User[/cyan]")
+                            graph_lines.append(f"[cyan] User[/cyan]")
                         else:
                             turn_prefix = f"[bold red][{turn_number}][/bold red] "
                             
@@ -501,15 +501,15 @@ class GraphCommand(Command):
                                     role_short = "Tool"
                                 else:
                                     role_short = role
-                                graph_lines.append(f"{turn_prefix}[magenta]◆ {role_short}[/magenta]")
+                                graph_lines.append(f"{turn_prefix}[magenta] {role_short}[/magenta]")
                             elif "Assistant" in role:
                                 # Check if it has tool calls
                                 if "tools)" in role:
-                                    graph_lines.append(f"{turn_prefix}[yellow]▶ Agent (tools)[/yellow]")
+                                    graph_lines.append(f"{turn_prefix}[yellow] Agent (tools)[/yellow]")
                                 else:
-                                    graph_lines.append(f"{turn_prefix}[yellow]▶ Agent[/yellow]")
+                                    graph_lines.append(f"{turn_prefix}[yellow] Agent[/yellow]")
                             else:
-                                graph_lines.append(f"{turn_prefix}[yellow]▶ {role}[/yellow]")
+                                graph_lines.append(f"{turn_prefix}[yellow] {role}[/yellow]")
                         
                         if i < len(nodes) - 1:
                             graph_lines.append("    ↓")
@@ -735,7 +735,7 @@ class GraphCommand(Command):
                                     )
                                     lines.append(panel)
                                     if i < len(node_list) - 1:
-                                        lines.append("[dim]   │\n   │\n   ▼[/dim]")
+                                        lines.append("[dim]   \n   \n   [/dim]")
                                 return lines
                             
                             console.print(f"\n[bold]Conversation Graph for {full_agent_name}:[/bold]")

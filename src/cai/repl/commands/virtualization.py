@@ -941,20 +941,20 @@ class VirtualizationCommand(Command):
                         env_info = f"{container_details} [ID: {image_id}]"
                     
             # Add icon based on environment
-            icon = "🐳"  # Default Docker icon
+            icon = ""  # Default Docker icon
             if "kali" in image_name.lower():
-                icon = "🔒"  # Security icon for Kali
+                icon = ""  # Security icon for Kali
             elif "parrot" in image_name.lower():
-                icon = "🔒"  # Security icon for Parrot
+                icon = ""  # Security icon for Parrot
             elif "cai" in image_name.lower():
-                icon = "⭐"  # Star for CAI container
+                icon = ""  # Star for CAI container
             
             title = f"Active Environment: {icon} {env_name}"
             border_style = "green"
         else:
             env_name = "Host System"
             env_info = "Commands are executing directly on the host where CAI is running"
-            title = "Active Environment: 💻 Host System"
+            title = "Active Environment:  Host System"
             border_style = "blue"
         
         # Show the panel with environment information
@@ -1032,7 +1032,7 @@ class VirtualizationCommand(Command):
         # Add Host System as the first option
         is_host_active = not active_container
         host_status = "[bold green]CURRENT ENVIRONMENT[/bold green]" if is_host_active else "[dim]Available[/dim]"
-        display_host = "💻 [bold green]Host System ⭐ ACTIVE[/bold green]" if is_host_active else "💻 Host System"
+        display_host = " [bold green]Host System  ACTIVE[/bold green]" if is_host_active else " Host System"
         
         image_table.add_row(
             "[bold]host[/bold]",
@@ -1075,11 +1075,11 @@ class VirtualizationCommand(Command):
                         status = f"[green]Available[/green] (ID: {image_id_short})"
                 
                 # Add special icon based on image type
-                icon = "🔷"  # Default
+                icon = ""  # Default
                 if image_name == "kalilinux/kali-rolling":
-                    icon = "🔒"
+                    icon = ""
                 elif image_name == "parrotsec/security":
-                    icon = "🔒"
+                    icon = ""
                     
                 # Display name with category
                 category = info.get("category", "")
@@ -1087,7 +1087,7 @@ class VirtualizationCommand(Command):
                 
                 # Highlight active image
                 if image_name == active_image:
-                    display_name = f"[bold green]{icon} {image_name} ⭐ ACTIVE[/bold green]"
+                    display_name = f"[bold green]{icon} {image_name}  ACTIVE[/bold green]"
                     status = "[bold green]CURRENT ENVIRONMENT[/bold green]"
                 
                 # Add row to table
@@ -1186,19 +1186,19 @@ class VirtualizationCommand(Command):
                         status = f"[green]Available[/green] (ID: {image_id})"
                 
                 # Add special icon for different category
-                icon = "🔷"  # Default icon
+                icon = ""  # Default icon
                 if category == "CAI Official":
-                    icon = "⭐"
+                    icon = ""
                 elif category == "Offensive Pentesting":
-                    icon = "🔒"
+                    icon = ""
                 elif category == "Forensic Analysis":
-                    icon = "🔍"
+                    icon = ""
                 elif category == "Malware Analysis":
-                    icon = "🦠"
+                    icon = ""
                 elif category == "Reverse Engineering":
-                    icon = "⚙️"
+                    icon = ""
                 elif category == "Container Security":
-                    icon = "🛡️"
+                    icon = ""
                     
                 # Get the ID from the image info
                 image_id = info.get("id", "")
@@ -1209,7 +1209,7 @@ class VirtualizationCommand(Command):
                 
                 # Highlight active image
                 if name == active_image:
-                    image_name_display = f"[bold green]{icon} {name} ⭐ ACTIVE[/bold green]"
+                    image_name_display = f"[bold green]{icon} {name}  ACTIVE[/bold green]"
                     description_display = f"[green]{info['description']}[/green]"
                     status = "[bold green]CURRENT ENVIRONMENT[/bold green]"
                 

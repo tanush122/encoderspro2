@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from fastapi import WebSocket, WebSocketDisconnect
@@ -9,12 +10,14 @@ logger = logging.getLogger(__name__)
 async def websocket_endpoint(websocket: WebSocket, session_id: str):
     """
     WebSocket endpoint that attaches the client UI to the engine's IOProvider loop.
-    All print(), prompt_yn(), and agent generation outputs are routed through
-    here as JSON frames.
+
+    Architecture: One coroutine owns all WebSocket receives and fans messages
+    out via an asyncio.Queue to the ServerProvider. This prevents race conditions
+    where the handler loop and ServerProvider.get_input() compete for the same socket.
     """
     await websocket.accept()
-    
-    # Simple auth check for websocket (expecting first message to be auth token)
+
+    # Auth
     try:
         auth_msg = await websocket.receive_text()
         data = json.loads(auth_msg)
@@ -30,55 +33,62 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
         await websocket.close(code=4004, reason="Session not found")
         return
 
-    # Attach live websocket hooks to the session's background provider
-    async def async_send(msg: str):
-        # The ServerProvider already dumps to json string, so we just send text
-        await websocket.send_text(msg)
-        
-    async def async_recv() -> str:
-        return await websocket.receive_text()
+    # Single queue: the receive loop puts all messages here;
+    # ServerProvider reads from it instead of the raw socket.
+    inbox: asyncio.Queue = asyncio.Queue()
+
+    async def async_send(payload: dict):
+        await websocket.send_text(json.dumps(payload))
+
+    async def async_recv() -> dict:
+        return await inbox.get()
 
     old_io = session.io
     session.io = ServerProvider(send_fn=async_send, receive_fn=async_recv)
 
+    async def _safe_run_turn(sid: str, msg: str) -> None:
+        """Fire-and-forget wrapper: runs one agent turn and forwards errors to the client."""
+        try:
+            await session_store.run_turn(
+                session_id=sid,
+                user_input=msg,
+                stream=True
+            )
+        except Exception as exc:
+            logger.exception("run_turn failed for session %s: %s", sid, exc)
+            try:
+                await websocket.send_text(json.dumps({
+                    "type": "error",
+                    "message": f"Agent error: {exc}"
+                }))
+            except Exception:
+                pass
+
     try:
-        # Inform the client that the stream is ready
         await websocket.send_text(json.dumps({
             "type": "system",
             "message": "Connected to Pentellia Engine."
         }))
-        
-        # Keep connection alive and route incoming user inputs to the engine
+
         while True:
-            data = await websocket.receive_text()
-            payload = json.loads(data)
+            raw = await websocket.receive_text()
+            payload = json.loads(raw)
             msg_type = payload.get("type")
-            
             logger.info(f"WS [{session_id}] recv: {msg_type}")
-            
+
             if msg_type == "input":
-                # User pressed Enter in REPL. Trigger a turn in the background SessionService.
                 user_msg = payload.get("message", "")
-                
-                # We do NOT await the run_turn directly blocking the websocket receive loop,
-                # as the agent may take 10s to reply and we need to pump WS events.
-                # Instead, fire and forget as an asyncio task
-                import asyncio
-                asyncio.create_task(
-                    session_store.run_turn(
-                        session_id=session_id,
-                        user_input=user_msg,
-                        stream=True
-                    )
-                )
-            elif msg_type == "response_yn" or msg_type == "response_password":
-                # Pass interactive prompt responses back to the IOProvider future
-                provider = session.io
-                if hasattr(provider, "handle_client_response"):
-                    provider.handle_client_response(payload)
-            
+                asyncio.create_task(_safe_run_turn(session_id, user_msg))
+
+            elif msg_type in ("response_yn", "response_password"):
+                # Route back to the provider which is waiting on inbox.get()
+                await inbox.put(payload)
+
+            else:
+                # Any other message type — put in inbox for provider to handle
+                await inbox.put(payload)
+
     except WebSocketDisconnect:
         logger.info(f"Client disconnected from session {session_id}")
     finally:
-        # Restore old disconnected state upon client disconnect
         session.io = old_io

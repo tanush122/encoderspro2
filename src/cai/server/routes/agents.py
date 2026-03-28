@@ -7,17 +7,24 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 @router.get("/", response_model=AgentListResponse)
 async def list_agents(token: str = Depends(get_api_key)):
     """
-    Returns available personas and execution templates.
+    Returns all available CAI agent personas discovered from the agents module.
     """
-    return AgentListResponse(agents=[
-        AgentInfo(
-            id="pentester",
-            description="Default Python offensive agent with MCP and Linux tools.",
-            capabilities=["mcp", "shell", "python"]
-        ),
-        AgentInfo(
-            id="recon",
-            description="Specialized Phase 2B discovery agent.",
-            capabilities=["nmap", "websearch"]
-        )
-    ])
+    try:
+        from cai.agents import get_available_agents
+        available = get_available_agents()
+        agents = []
+        for name, agent in available.items():
+            description = getattr(agent, "description", "") or getattr(agent, "handoff_description", "") or name
+            tools = getattr(agent, "tools", [])
+            capabilities = [
+                getattr(t, "name", None) or (t.__name__ if callable(t) else None) or type(t).__name__
+                for t in tools
+            ][:5]
+            agents.append(AgentInfo(id=name, description=description, capabilities=capabilities))
+    except Exception:
+        # Fallback to known defaults if discovery fails
+        agents = [
+            AgentInfo(id="redteam_agent", description="Red team offensive agent.", capabilities=["shell", "python"]),
+            AgentInfo(id="ctf_agent", description="CTF challenge agent.", capabilities=["shell"]),
+        ]
+    return AgentListResponse(agents=agents)

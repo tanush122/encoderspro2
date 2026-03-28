@@ -1,5 +1,13 @@
+import sys
 import logging
 from fastapi import FastAPI
+
+# Force UTF-8 on Windows so agent emoji / Unicode output doesn't raise
+# UnicodeEncodeError when printed to the console inside uvicorn workers.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 from fastapi.middleware.cors import CORSMiddleware
 from cai.server.routes import sessions
 
@@ -7,6 +15,12 @@ from cai.server.routes import agents, prompt
 from cai.server.ws import handler as ws_handler
 
 logging.basicConfig(level=logging.INFO)
+
+# Disable OpenAI SDK tracing — we use litellm/Groq which don't support
+# the OpenAI tracing endpoint, causing non-fatal 401 errors that block turns.
+from cai.sdk.agents import set_tracing_disabled
+set_tracing_disabled(True)
+
 
 app = FastAPI(
     title="Pentellia Engine API",

@@ -50,13 +50,13 @@ class QuickstartCommand(Command):
             with httpx.Client(timeout=2.0) as client:
                 response = client.get(url)
                 if response.status_code == 200:
-                    return True, "✅ Accessible"
+                    return True, "[OK] Accessible"
                 else:
-                    return False, f"❌ Error: HTTP {response.status_code}"
+                    return False, f"[X] Error: HTTP {response.status_code}"
         except httpx.ConnectError:
-            return False, "❌ Connection refused"
+            return False, "[X] Connection refused"
         except httpx.TimeoutException:
-            return False, "❌ Timeout"
+            return False, "[X] Timeout"
         except ImportError:
             # Fallback if httpx not available
             try:
@@ -64,15 +64,15 @@ class QuickstartCommand(Command):
                 import urllib.error
                 with urllib.request.urlopen(url, timeout=2) as response:
                     if response.status == 200:
-                        return True, "✅ Accessible"
+                        return True, "[OK] Accessible"
                     else:
-                        return False, f"❌ Error: HTTP {response.status}"
+                        return False, f"[X] Error: HTTP {response.status}"
             except urllib.error.URLError:
-                return False, "❌ Connection refused"
+                return False, "[X] Connection refused"
             except Exception:
-                return False, "❌ Error checking endpoint"
+                return False, "[X] Error checking endpoint"
         except Exception as e:
-            return False, f"❌ Error: {str(e)}"
+            return False, f"[X] Error: {str(e)}"
 
     def check_ollama_models(self) -> List[str]:
         """Check available Ollama models."""
@@ -171,14 +171,14 @@ class QuickstartCommand(Command):
                     "bug bounty hunting, and CTF challenges.[/yellow]\n\n"
                     "This quickstart guide will help you get started with CAI."
                 ),
-                title="🚀 CAI Quickstart",
+                title=" CAI Quickstart",
                 border_style="cyan",
                 box=box.DOUBLE,
             )
         )
 
         # Step 1: API Requirements
-        console.print("\n[bold yellow]📋 Step 1: API Requirements[/bold yellow]\n")
+        console.print("\n[bold yellow] Step 1: API Requirements[/bold yellow]\n")
         console.print("CAI requires at least one AI provider API key to function:")
         
         api_keys = self.check_api_keys()
@@ -192,7 +192,7 @@ class QuickstartCommand(Command):
         # Dynamically build provider list from detected API keys
         for env_var, is_set in api_keys.items():
             provider_name = self.get_provider_name(env_var)
-            status = "✅ Set" if is_set else "❌ Not set"
+            status = "[OK] Set" if is_set else "[X] Not set"
             api_table.add_row(provider_name, env_var, status)
         
         console.print(api_table)
@@ -200,7 +200,7 @@ class QuickstartCommand(Command):
         if not any(api_keys.values()):
             console.print(
                 Panel(
-                    "[red]⚠️  No API keys detected![/red]\n\n"
+                    "[red]  No API keys detected![/red]\n\n"
                     "You need at least one API key to use CAI.\n"
                     "Set it in your shell or .env file:\n\n"
                     "[yellow]export PROVIDER_API_KEY='your-key-here'[/yellow]\n\n"
@@ -210,7 +210,7 @@ class QuickstartCommand(Command):
             )
 
         # Step 2: Local Models (Ollama)
-        console.print("\n[bold yellow]🖥️  Step 2: Local Models (Optional)[/bold yellow]\n")
+        console.print("\n[bold yellow]  Step 2: Local Models (Optional)[/bold yellow]\n")
         console.print("For local model support, CAI can use Ollama:")
         
         # Check Ollama endpoints
@@ -249,7 +249,7 @@ class QuickstartCommand(Command):
         )
 
         # Step 3: Choose Your Model
-        console.print("\n[bold yellow]🤖 Step 3: Choose Your Model[/bold yellow]\n")
+        console.print("\n[bold yellow] Step 3: Choose Your Model[/bold yellow]\n")
         
         # Check which API keys are available
         has_api_keys = any(api_keys.values())
@@ -264,7 +264,7 @@ class QuickstartCommand(Command):
         else:
             console.print(
                 Panel(
-                    "[red]⚠️  No API keys detected![/red]\n\n"
+                    "[red]  No API keys detected![/red]\n\n"
                     "You need to set up at least one API key before choosing a model.\n"
                     "Once you have an API key configured:\n\n"
                     "1. Run [yellow]/model-show[/yellow] to see available models\n"
@@ -274,7 +274,7 @@ class QuickstartCommand(Command):
             )
         
         # Step 4: Core Commands
-        console.print("\n[bold yellow]🎯 Step 4: Essential Commands[/bold yellow]\n")
+        console.print("\n[bold yellow] Step 4: Essential Commands[/bold yellow]\n")
         
         commands_table = Table(show_header=True, header_style="bold", box=box.SIMPLE)
         commands_table.add_column("Command", style="cyan")
@@ -299,7 +299,7 @@ class QuickstartCommand(Command):
         console.print(commands_table)
 
         # Step 5: Quick Examples
-        console.print("\n[bold yellow]💡 Step 5: Quick Examples[/bold yellow]\n")
+        console.print("\n[bold yellow] Step 5: Quick Examples[/bold yellow]\n")
         
         examples = [
             ("[bold]Basic CTF Challenge:[/bold]", [
@@ -332,7 +332,7 @@ class QuickstartCommand(Command):
             console.print()
 
         # Step 6: Features Overview
-        console.print("\n[bold yellow]🛠️  Step 6: Key Features[/bold yellow]\n")
+        console.print("\n[bold yellow]  Step 6: Key Features[/bold yellow]\n")
         
         features_table = Table(show_header=False, box=None)
         features_table.add_column(style="cyan", width=25)
@@ -354,18 +354,18 @@ class QuickstartCommand(Command):
 
         # Configuration directory info
         cai_dir = Path.home() / ".cai"
-        console.print("\n[bold yellow]📁 Configuration Directory[/bold yellow]\n")
+        console.print("\n[bold yellow] Configuration Directory[/bold yellow]\n")
         console.print(f"CAI stores configuration and logs in: [cyan]{cai_dir}[/cyan]")
         
         if not cai_dir.exists():
             console.print("[yellow]→ This directory will be created on first run[/yellow]")
         else:
-            console.print("[green]✓ Directory exists[/green]")
+            console.print("[green][OK] Directory exists[/green]")
 
         # Next steps
         console.print(
             Panel(
-                "[bold]🎉 You're ready to start![/bold]\n\n"
+                "[bold] You're ready to start![/bold]\n\n"
                 "[cyan]Next steps:[/cyan]\n"
                 "1. Set up at least one API key (see table above)\n"
                 "2. Try the examples to get familiar with CAI\n"

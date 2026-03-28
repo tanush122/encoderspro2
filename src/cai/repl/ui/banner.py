@@ -304,7 +304,7 @@ def display_agent_overview(console: Console):
     # Create the panel
     agent_panel = Panel(
         agents_table,
-        title="[bold yellow]🤖 Available Security Agents[/bold yellow]",
+        title="[bold yellow] Available Security Agents[/bold yellow]",
         border_style="yellow",
         padding=(1, 2),
         title_align="center"
@@ -323,7 +323,7 @@ def display_quick_guide(console: Console):
 
     help_text = Text.assemble(
         ("CAI Command Reference", "bold cyan underline"), "\n\n",
-        ("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim"), "\n",
+        ("", "dim"), "\n",
         ("AGENT MANAGEMENT", "bold yellow"), " (/a)\n",
         ("  CAI>/agent list", "green"), " - List all available agents\n",
         ("  CAI>/agent select [NAME]", "green"), " - Switch to specific agent\n",
@@ -351,7 +351,7 @@ def display_quick_guide(console: Console):
         ("  TAB", "green"), " - Command completion\n",
         ("  ↑/↓", "green"), " - Command history\n",
         ("  Ctrl+C", "green"), " - Interrupt/Exit\n",
-        ("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", "dim"), "\n",
+        ("", "dim"), "\n",
     )
     
     # Get current environment variable values
@@ -360,12 +360,12 @@ def display_quick_guide(console: Console):
     
     config_text = Text.assemble(
         ("Quick Start Workflows", "bold cyan underline"), "\n\n",
-        ("🎯 CTF Challenge", "bold yellow"), "\n",
+        (" CTF Challenge", "bold yellow"), "\n",
         ("  1. CAI> /agent select redteam_agent", "green"), "\n",
         ("  2. CAI> /workspace set ctf_name", "green"), "\n",
         ("  3. CAI> Describe the challenge...", "green"), "\n\n",
         
-        ("🐛 Bug Bounty", "bold yellow"), "\n",
+        (" Bug Bounty", "bold yellow"), "\n",
         ("  1. CAI> /agent select bug_bounter_agent", "green"), "\n",
         ("  2. CAI> /model claude-3-7-sonnet", "green"), "\n",
         ("  3. CAI> Test https://example.com", "green"), "\n\n",
@@ -374,12 +374,12 @@ def display_quick_guide(console: Console):
          "Your privacy is protected in compliance with GDPR.\n"
          "Continue to start, or press Ctrl-C to exit.", "yellow"), "\n\n",
         
-        ("🔍 Parallel Recon", "bold yellow"), "\n",
+        (" Parallel Recon", "bold yellow"), "\n",
         ("  1. CAI> /parallel add red_teamer", "green"), "\n",
         ("  2. CAI> /parallel add network_traffic_analyzer", "green"), "\n",
         ("  3. CAI> Scan 192.168.1.0/24", "green"), "\n\n",
         
-        ("🛠️ MCP Tools Integration", "bold yellow"), "\n",
+        (" MCP Tools Integration", "bold yellow"), "\n",
         ("  1. CAI> /mcp load sse http://localhost:3000", "green"), "\n",
         ("  2. CAI> /mcp add server_name agent_name", "green"), "\n",
         ("  3. CAI> Use the new tools...", "green"), "\n\n",
@@ -391,7 +391,7 @@ def display_quick_guide(console: Console):
         ("  CAI_STREAM", "green"), f" = {os.getenv('CAI_STREAM', 'true')}\n",
         ("  CAI_WORKSPACE", "green"), f" = {os.getenv('CAI_WORKSPACE', 'default')}\n\n",
         
-        ("💡 Pro Tips:", "bold yellow"), "\n",
+        (" Pro Tips:", "bold yellow"), "\n",
         ("• Use /help for detailed command help\n", "dim"),
         ("• Use /help quick for this guide\n", "dim"),
         ("• Use /help commands for all commands\n", "dim"),
@@ -418,7 +418,7 @@ def display_quick_guide(console: Console):
     
     context_tip = Panel(
         Text.assemble(
-            ("🔒 Security-Focused AI Framework\n\n", "bold white"),
+            (" Security-Focused AI Framework\n\n", "bold white"),
             "For optimal cybersecurity AI performance, use\n", 
             ("alias1", "bold green"), 
             " - specifically designed for cybersecurity\n"
@@ -434,7 +434,7 @@ def display_quick_guide(console: Console):
             " and its privacy-first approach:\n",
             ("https://news.aliasrobotics.com/alias1-a-privacy-first-cybersecurity-ai/", "blue underline")
         ),
-        title="[bold yellow]🛡️ Alias1 - best model for cybersecurity [/bold yellow]",
+        title="[bold yellow] Alias1 - best model for cybersecurity [/bold yellow]",
         border_style="yellow",
         padding=(1, 2),
         title_align="center"
@@ -451,7 +451,7 @@ def display_quick_guide(console: Console):
             expand=True,
             align="center"
         ),
-        title="[bold]🚀 CAI defacto scaffolding for cybersecurity agents - Type /help for detailed documentation[/bold]",
+        title="[bold] CAI defacto scaffolding for cybersecurity agents - Type /help for detailed documentation[/bold]",
         border_style="blue",
         padding=(1, 2),
         title_align="center"

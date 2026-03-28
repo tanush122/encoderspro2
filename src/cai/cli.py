@@ -1589,7 +1589,7 @@ def run_cai_cli(
                         reason = e.guardrail_result.output.output_info.get("reason", "Security policy violation")
                         
                         # Use red color for the warning message
-                        print(f"\n\033[91m🛡️  SECURITY GUARDRAIL TRIGGERED\033[0m")
+                        print(f"\n\033[91m  SECURITY GUARDRAIL TRIGGERED\033[0m")
                         print(f"\033[91mGuardrail: {guardrail_name}\033[0m")
                         print(f"\033[91mReason: {reason}\033[0m")
                         print(f"\033[93mThe agent's output was blocked for security reasons.\033[0m")
@@ -1624,7 +1624,7 @@ def run_cai_cli(
                                 reason = e.guardrail_result.output.output_info.get("reason", "Security policy violation")
                                 
                                 # Use red color for the warning message
-                                print(f"\n\033[91m🛡️  SECURITY GUARDRAIL TRIGGERED\033[0m")
+                                print(f"\n\033[91m  SECURITY GUARDRAIL TRIGGERED\033[0m")
                                 print(f"\033[91mGuardrail: {guardrail_name}\033[0m")
                                 print(f"\033[91mReason: {reason}\033[0m")
                                 print(f"\033[93mThe agent's output was blocked for security reasons.\033[0m")
@@ -1650,7 +1650,7 @@ def run_cai_cli(
                                 reason = e.guardrail_result.output.output_info.get("reason", reason)
                         
                         # Use red color for the warning message
-                        print(f"\n\033[91m🛡️  INPUT SECURITY GUARDRAIL TRIGGERED\033[0m")
+                        print(f"\n\033[91m  INPUT SECURITY GUARDRAIL TRIGGERED\033[0m")
                         print(f"\033[91mReason: {reason}\033[0m")
                         print(f"\033[93mYour input was blocked for security reasons.\033[0m")
                         
@@ -1672,7 +1672,7 @@ def run_cai_cli(
                         reason = e.guardrail_result.output.output_info.get("reason", "Security policy violation")
                         
                         # Use red color for the warning message
-                        print(f"\n\033[91m🛡️  SECURITY GUARDRAIL TRIGGERED\033[0m")
+                        print(f"\n\033[91m  SECURITY GUARDRAIL TRIGGERED\033[0m")
                         print(f"\033[91mGuardrail: {guardrail_name}\033[0m")
                         print(f"\033[91mReason: {reason}\033[0m")
                         print(f"\033[93mThe agent's output was blocked for security reasons.\033[0m")

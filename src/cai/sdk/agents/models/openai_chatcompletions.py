@@ -1929,7 +1929,7 @@ class OpenAIChatCompletionsModel(Model):
                     # Handle other exceptions during streaming
                     logger.error(f"Error during streaming: {e}")
                     if "token" in str(e).lower() or "limit" in str(e).lower():
-                        print("\n📏 Token limit exceeded - Response truncated")
+                        print("\n Token limit exceeded - Response truncated")
                     raise
 
                 # Special handling for Ollama - check if accumulated text contains a valid function call
@@ -2789,6 +2789,18 @@ class OpenAIChatCompletionsModel(Model):
             elif provider == "gemini":
                 kwargs.pop("parallel_tool_calls", None)
                 # Add any specific gemini settings if needed
+            elif provider == "groq":
+                # Groq uses its own API key — inject it explicitly so litellm
+                # routes to api.groq.com instead of using the OpenAI placeholder.
+                groq_api_key = os.getenv("GROQ_API_KEY")
+                if groq_api_key:
+                    kwargs["api_key"] = groq_api_key
+                litellm.drop_params = True
+                kwargs.pop("store", None)          # Groq doesn't support store
+                kwargs.pop("parallel_tool_calls", None)
+                if not converted_tools:
+                    kwargs.pop("tool_choice", None)
+
         else:
             # Handle models without provider prefix
             if "claude" in model_str or "anthropic" in model_str:
@@ -2920,7 +2932,7 @@ class OpenAIChatCompletionsModel(Model):
             except litellm.exceptions.RateLimitError as e:
                 retry_count += 1
                 if retry_count >= max_retries:
-                    print(f"\n❌ Rate limit exceeded after {max_retries} retries")
+                    print(f"\n[X] Rate limit exceeded after {max_retries} retries")
                     raise
                 
                 print(f"\n⏳ Rate limit reached - Too many requests (attempt {retry_count}/{max_retries})")
@@ -2962,7 +2974,7 @@ class OpenAIChatCompletionsModel(Model):
                     import random
                     retry_delay = min(300, retry_delay * retry_count) + random.randint(0, 10)
                 
-                print(f"💤 Waiting {retry_delay}s before retry... (Rate limit protection)")
+                print(f" Waiting {retry_delay}s before retry... (Rate limit protection)")
                 await asyncio.sleep(retry_delay)  # Use async sleep instead of time.sleep
                 continue  # Retry the request
                 
@@ -3141,17 +3153,17 @@ class OpenAIChatCompletionsModel(Model):
                     or "messages with role 'tool' must be a response to a preceeding message with 'tool_calls'"
                     in str(e)
                 ):
-                    print("⚠️  Message sequence error - Tool calls and results are out of order")
+                    print("  Message sequence error - Tool calls and results are out of order")
 
                     # Use the pretty message history printer instead of the simple loop
                     try:
                         from cai.util import print_message_history
 
-                        print("\n📋 Current message sequence:")
+                        print("\n Current message sequence:")
                         print_message_history(kwargs["messages"], title="Message History")
                     except ImportError:
                         # Fall back to simple printing if the function isn't available
-                        print("\n📋 Current message sequence:")
+                        print("\n Current message sequence:")
                         for i, msg in enumerate(kwargs["messages"]):
                             role = msg.get("role", "unknown")
                             content_type = (
@@ -3181,7 +3193,7 @@ class OpenAIChatCompletionsModel(Model):
                     try:
                         from cai.util import fix_message_list
 
-                        print("🔧 Auto-fixing message sequence...")
+                        print(" Auto-fixing message sequence...")
                         fixed_messages = fix_message_list(kwargs["messages"])
 
                         # Show the fixed messages if they're different
@@ -3191,7 +3203,7 @@ class OpenAIChatCompletionsModel(Model):
 
                                 print_message_history(fixed_messages, title="Fixed Message Sequence")
                             except ImportError:
-                                print("✅ Message sequence fixed successfully")
+                                print("[OK] Message sequence fixed successfully")
 
                         kwargs["messages"] = fixed_messages
                     except Exception:
@@ -3205,7 +3217,7 @@ class OpenAIChatCompletionsModel(Model):
                 # that the messages list contains an empty
                 # content position
                 if "expected a string, got null" in str(e):
-                    print("⚠️  Empty content detected - Filling with placeholder")
+                    print("  Empty content detected - Filling with placeholder")
                     # Fix for null content in messages
                     kwargs["messages"] = [
                         msg if msg.get("content") is not None else {**msg, "content": ""}
@@ -3220,7 +3232,7 @@ class OpenAIChatCompletionsModel(Model):
                     e
                 ) or "cache_control cannot be set for empty text blocks" in str(e):  # noqa
                     # Print the error message only once
-                    print("⚠️  Empty text blocks detected - Adding placeholder content") if not self.empty_content_error_shown else None
+                    print("  Empty text blocks detected - Adding placeholder content") if not self.empty_content_error_shown else None
                     self.empty_content_error_shown = True
 
                     # Fix for empty content in messages for Anthropic models
@@ -3235,8 +3247,8 @@ class OpenAIChatCompletionsModel(Model):
                     )
                 # Check for Python formatting errors - NOT context errors
                 if "Cannot specify ',' with 's'" in str(e):
-                    print("\n❌ Python formatting error - Not a context error")
-                    print("⚠️  There's a bug in the code trying to format strings as numbers")
+                    print("\n[X] Python formatting error - Not a context error")
+                    print("  There's a bug in the code trying to format strings as numbers")
                     print(f"Error: {str(e)}")
                     raise
                 # Check for context length errors in BadRequestError
@@ -3248,7 +3260,7 @@ class OpenAIChatCompletionsModel(Model):
                     or "too many tokens" in str(e).lower()
                     or "token limit" in str(e).lower()
                 ):
-                    print("\n📦 Context window exceeded - Message history too long")
+                    print("\n Context window exceeded - Message history too long")
                     
                     # Try to extract token info from different error formats
                     import re
@@ -3264,22 +3276,22 @@ class OpenAIChatCompletionsModel(Model):
                     if match1:
                         used_tokens = int(match1.group(1))
                         max_tokens = int(match1.group(2))
-                        print(f"🎯 Actual: {used_tokens:,} / {max_tokens:,} tokens")
+                        print(f" Actual: {used_tokens:,} / {max_tokens:,} tokens")
                     elif match2:
                         used_tokens = int(match2.group(1))
                         max_tokens = int(match2.group(2))
-                        print(f"🎯 Requested: {used_tokens:,} tokens (max: {max_tokens:,})")
+                        print(f" Requested: {used_tokens:,} tokens (max: {max_tokens:,})")
                     elif match3:
                         max_tokens = int(match3.group(1))
                         used_tokens = int(match3.group(2))
-                        print(f"🎯 Requested: {used_tokens:,} tokens (max: {max_tokens:,})")
+                        print(f" Requested: {used_tokens:,} tokens (max: {max_tokens:,})")
                     elif 'estimated_input_tokens' in locals():
-                        print(f"📊 Estimated tokens: ~{estimated_input_tokens:,}")
+                        print(f" Estimated tokens: ~{estimated_input_tokens:,}")
                         # Get model's max tokens
                         model_max = self._get_model_max_tokens(str(self.model))
-                        print(f"🎯 Model limit: {model_max:,} tokens")
+                        print(f" Model limit: {model_max:,} tokens")
                     
-                    print("\n💡 Quick fixes:")
+                    print("\n Quick fixes:")
                     print("  • /flush - Clear conversation history")
                     print("  • /compact - Manually compact context")
                     print("  • /model <larger-model> - Switch to model with more context")
@@ -3506,7 +3518,7 @@ class OpenAIChatCompletionsModel(Model):
         context_usage = estimated_tokens / max_tokens
         os.environ['CAI_CONTEXT_USAGE'] = str(context_usage)
         
-        console.print(f"\n[yellow]⚠️  Context usage at {(estimated_tokens/max_tokens)*100:.1f}% ({estimated_tokens:,}/{max_tokens:,} tokens)[/yellow]")
+        console.print(f"\n[yellow]  Context usage at {(estimated_tokens/max_tokens)*100:.1f}% ({estimated_tokens:,}/{max_tokens:,} tokens)[/yellow]")
         console.print("[yellow]Triggering automatic context compaction...[/yellow]\n")
         
         # Import compact command components
@@ -3557,7 +3569,7 @@ class OpenAIChatCompletionsModel(Model):
                     test_messages.insert(0, {"role": "system", "content": new_system_instructions})
                 new_tokens, _ = count_tokens_with_tiktoken(test_messages)
                 
-                console.print(f"[green]✓ Context compacted: {estimated_tokens:,} → {new_tokens:,} tokens ({(1-new_tokens/estimated_tokens)*100:.1f}% reduction)[/green]\n")
+                console.print(f"[green][OK] Context compacted: {estimated_tokens:,} → {new_tokens:,} tokens ({(1-new_tokens/estimated_tokens)*100:.1f}% reduction)[/green]\n")
                 
                 # Update context usage after compaction
                 new_context_usage = new_tokens / max_tokens if max_tokens > 0 else 0.0
@@ -3736,7 +3748,7 @@ class _Converter:
                 ResponseOutputRefusal(refusal=message.refusal, type="refusal")
             )
         if hasattr(message, "audio") and message.audio:
-            raise AgentsException("🎵 Audio output not supported - Text responses only")
+            raise AgentsException(" Audio output not supported - Text responses only")
 
         if message_item.content:
             items.append(message_item)
@@ -3853,7 +3865,7 @@ class _Converter:
                 casted_image_param = cast(ResponseInputImageParam, c)
                 if "image_url" not in casted_image_param or not casted_image_param["image_url"]:
                     raise UserError(
-                        "🖼️ Image URLs required - Upload images to a URL first"
+                        " Image URLs required - Upload images to a URL first"
                     )
                 out.append(
                     ChatCompletionContentPartImageParam(
@@ -3865,9 +3877,9 @@ class _Converter:
                     )
                 )
             elif isinstance(c, dict) and c.get("type") == "input_file":
-                raise UserError("📄 File uploads not supported - Use image URLs or text content")
+                raise UserError(" File uploads not supported - Use image URLs or text content")
             else:
-                raise UserError(f"❓ Unrecognized content type - Expected 'input_text' or 'input_image'")
+                raise UserError(f" Unrecognized content type - Expected 'input_text' or 'input_image'")
         return out
 
     def items_to_messages(
@@ -4013,7 +4025,7 @@ class _Converter:
                     }
                     result.append(msg_assistant)
                 else:
-                    raise UserError(f"👥 Invalid role '{role}' - Use: user, assistant, system, or developer")
+                    raise UserError(f" Invalid role '{role}' - Use: user, assistant, system, or developer")
 
             # 2) Check input message
             elif in_msg := self.maybe_input_message(item):
@@ -4040,7 +4052,7 @@ class _Converter:
                     }
                     result.append(msg_developer)
                 else:
-                    raise UserError(f"👥 Invalid message role '{role}' - Must be: user, system, or developer")
+                    raise UserError(f" Invalid message role '{role}' - Must be: user, system, or developer")
 
             # 3) response output message => assistant
             elif resp_msg := self.maybe_response_output_message(item):
@@ -4057,10 +4069,10 @@ class _Converter:
                     elif c["type"] == "output_audio":
                         # Can't handle this, b/c chat completions expects an ID which we dont have
                         raise UserError(
-                            "🎵 Audio content must use audio IDs - Direct audio data not supported"
+                            " Audio content must use audio IDs - Direct audio data not supported"
                         )
                     else:
-                        raise UserError("❓ Unknown assistant message content - Check message format")
+                        raise UserError(" Unknown assistant message content - Check message format")
 
                 if text_segments:
                     combined = "\n".join(text_segments)
@@ -4303,12 +4315,12 @@ class _Converter:
             # 6) item reference => handle or raise
             elif item_ref := self.maybe_item_reference(item):
                 raise UserError(
-                    "🔗 Item references not supported - Include content directly"
+                    " Item references not supported - Include content directly"
                 )
 
             # 7) If we haven't recognized it => fail or ignore
             else:
-                raise UserError("❌ Invalid message format - Check documentation for supported types")
+                raise UserError("[X] Invalid message format - Check documentation for supported types")
 
         flush_assistant_message()
         return result

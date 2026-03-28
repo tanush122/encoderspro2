@@ -340,7 +340,7 @@ class HelpCommand(Command):
                     "[yellow]For a quick reference guide, use:[/yellow] [bold]/help quick[/bold]\n"
                     "[yellow]To see all commands, use:[/yellow] [bold]/help commands[/bold]"
                 ),
-                title="🔒 CAI Help System",
+                title=" CAI Help System",
                 border_style="yellow",
             )
         )
@@ -399,7 +399,7 @@ class HelpCommand(Command):
                 "• Most commands have aliases (e.g., [yellow]/h[/yellow] for [yellow]/help[/yellow])\n"
                 "• Type [yellow]/help <command>[/yellow] for detailed command help"
             ),
-            title="💡 Tips",
+            title=" Tips",
             border_style="cyan",
         )
         console.print("\n")
@@ -1079,7 +1079,7 @@ class HelpCommand(Command):
         console.print(
             Panel(
                 "[bold]CAI Quick Reference[/bold]",
-                title="⚡ Quick Start",
+                title=" Quick Start",
                 border_style="yellow",
             )
         )
@@ -1153,7 +1153,7 @@ class HelpCommand(Command):
         ]
         
         console.print("\n")
-        console.print(create_notes_panel(tips, "💡 Pro Tips", "cyan"))
+        console.print(create_notes_panel(tips, " Pro Tips", "cyan"))
         
         return True
 
