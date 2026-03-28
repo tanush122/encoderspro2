@@ -37,7 +37,7 @@ class CaiApiClient:
         resp = self._request("GET", "/agents/")
         return resp.get("agents", [])
 
-    def create_session(self, agent_id: str = "pentester", mode: str = "agentic") -> str:
+    def create_session(self, agent_id: str = "redteam_agent", mode: str = "agentic") -> str:
         """Creates a new stateful session. Returns the session_id."""
         payload = {"agent_id": agent_id, "mode": mode}
         resp = self._request("POST", "/sessions/", json=payload)

@@ -1,6 +1,14 @@
 import asyncio
 import logging
 import sys
+
+# Configure logging for the client
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    stream=sys.stderr
+)
+
 from .api import CaiApiClient
 from .ws import CaiWebsocketClient, ContentRenderer
 from .repl import PentelliaRepl
@@ -8,6 +16,7 @@ from .repl import PentelliaRepl
 # Disable third-party logging noise
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("websockets").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 async def _async_main():
     api = CaiApiClient()
