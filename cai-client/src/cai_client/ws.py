@@ -93,6 +93,9 @@ class CaiWebsocketClient:
         elif msg_type == "system":
             self.renderer.print_system(data.get("message", ""))
 
+        elif msg_type == "error":
+            self.renderer.print_output(data.get("message", ""), "error")
+
         elif msg_type == "prompt_yn" and self.ask_yn_hook:
             prompt_id = data.get("prompt_id")
             result = await self.ask_yn_hook(data.get("message", ""))

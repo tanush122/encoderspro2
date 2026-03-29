@@ -48,11 +48,13 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
 
     async def _safe_run_turn(sid: str, msg: str) -> None:
         """Fire-and-forget wrapper: runs one agent turn and forwards errors to the client."""
+        import os
+        should_stream = os.getenv("CAI_STREAM", "true").lower() == "true"
         try:
             await session_store.run_turn(
                 session_id=sid,
                 user_input=msg,
-                stream=True
+                stream=should_stream
             )
         except Exception as exc:
             logger.exception("run_turn failed for session %s: %s", sid, exc)

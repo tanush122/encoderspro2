@@ -45,6 +45,7 @@ class CaiApiClient:
         resp = self._request("POST", "/sessions/", json=payload)
         return resp.get("session_id")
 
+
     def delete_session(self, session_id: str) -> bool:
         """Terminates a remote session."""
         try:
