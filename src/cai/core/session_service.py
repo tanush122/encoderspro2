@@ -316,6 +316,22 @@ class SessionService:
                         agent, input_items, max_turns=max_turns,
                         run_config=run_config,
                     )
+                    
+                    # In non-streaming mode, process new_items to send tool outputs
+                    # Tool execution happens automatically in Runner.run(), we just need
+                    # to send the outputs to the client via the IOProvider
+                    from cai.sdk.agents.items import ToolCallOutputItem
+                    if hasattr(result, 'new_items'):
+                        for item in result.new_items:
+                            if isinstance(item, ToolCallOutputItem):
+                                # Send tool output to client
+                                output_text = str(item.raw_item.get("output", ""))
+                                tool_name = item.raw_item.get("tool_name", "tool")
+                                if session.io and output_text:
+                                    await session.io.send_output(
+                                        f"[{tool_name}] {output_text}",
+                                        OutputStyle.TOOL_OUTPUT
+                                    )
 
                 # Resolve final output: SDK field > streamed text
                 raw_final = getattr(result, "final_output", None)

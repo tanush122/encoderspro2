@@ -1,6 +1,7 @@
 import asyncio
 import sys
 import os
+import re
 from prompt_toolkit import PromptSession
 from prompt_toolkit.patch_stdout import patch_stdout
 from rich.console import Console
@@ -11,6 +12,9 @@ if sys.platform == "win32":
     os.system("")  # Enable ANSI escape sequence support on Windows 10+
 
 console = Console(force_terminal=True)
+
+# ANSI escape code pattern for stripping
+ANSI_ESCAPE = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])|[\x00-\x1F]')
 
 class PentelliaRepl(ContentRenderer):
     """
@@ -32,29 +36,37 @@ class PentelliaRepl(ContentRenderer):
 
     def print_output(self, message: str, style: str):
         """Renders standard tool output with rich."""
+        # Strip ANSI codes
+        clean_message = ANSI_ESCAPE.sub('', message)
+        
         if style == "error" or "error" in style.lower():
-            console.print(f"[bold red]{message}[/bold red]")
+            console.print(f"[bold red]{clean_message}[/bold red]")
         elif style == "success":
-            console.print(f"[bold green]{message}[/bold green]")
+            console.print(f"[bold green]{clean_message}[/bold green]")
         elif style == "markdown":
-            console.print(f"[bold cyan]{message}[/bold cyan]")
+            console.print(f"[bold cyan]{clean_message}[/bold cyan]")
         elif style == "subtle":
-            console.print(f"[dim]{message}[/dim]")
+            console.print(f"[dim]{clean_message}[/dim]")
         else:
-            console.print(message)
+            console.print(clean_message)
 
     def print_agent_update(self, agent: str, message: str, streaming: bool):
         """Renders an agent's speech/thought."""
-        # Use Rich console for all output to handle ANSI codes properly
+        # Strip ANSI codes since LLM sometimes returns them
+        clean_message = ANSI_ESCAPE.sub('', message)
+        
+        # Use Rich console for all output to handle formatting properly
         if streaming:
             # For streaming, print without newline but still use Rich
-            console.print(message, end="")
+            console.print(clean_message, end="")
         else:
-            console.print(f"[bold magenta]{agent}:[/bold magenta] {message}")
+            console.print(f"[bold magenta]{agent}:[/bold magenta] {clean_message}")
 
     def print_system(self, message: str):
         """Renders system-level messages."""
-        console.print(f"[bold yellow]- System -[/bold yellow] [yellow]{message}[/yellow]")
+        # Strip ANSI codes
+        clean_message = ANSI_ESCAPE.sub('', message)
+        console.print(f"[bold yellow]- System -[/bold yellow] [yellow]{clean_message}[/yellow]")
 
     async def prompt_yn(self, message: str) -> bool:
         """Asynchronously prompts for user approval."""
