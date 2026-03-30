@@ -10,7 +10,7 @@ class OutputAnalyzer:
     def __init__(self):
         self.io = get_io_provider()
 
-    def analyze_output(self, raw_output: str, failed: bool = False) -> Tuple[str, str]:
+    async def analyze_output(self, raw_output: str, failed: bool = False) -> Tuple[str, str]:
         """
         Analyzes output and returns a tuple of (summary, next_step).
         
@@ -18,7 +18,7 @@ class OutputAnalyzer:
             raw_output: The raw text from the terminal or MCP tool.
             failed: Boolean indicating if the command threw a non-zero exit code.
         """
-        self.io.send_agent_response("OutputAnalyzer", "Analyzing execution results...", streaming=False)
+        await self.io.send_agent_response("OutputAnalyzer", "Analyzing execution results...", streaming=False)
         
         # Stub logic: In a full pipeline, this invokes the LLM with the context 
         # of the current plan and the raw output to dictate the follow-up action.
@@ -39,7 +39,7 @@ class OutputAnalyzer:
             summary = "Command executed successfully and returned expected data."
             next_step = "Proceed to the next task in the queue."
             
-        self.io.send_output(f"[Analysis] {summary}", OutputStyle.AGENT_RESPONSE)
-        self.io.send_output(f"[Recommendation] {next_step}", OutputStyle.TOOL_OUTPUT)
+        await self.io.send_output(f"[Analysis] {summary}", OutputStyle.AGENT)
+        await self.io.send_output(f"[Recommendation] {next_step}", OutputStyle.TOOL_OUTPUT)
         
         return summary, next_step

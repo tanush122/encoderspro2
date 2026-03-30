@@ -8,22 +8,22 @@ class PlanGenerator:
     Produces a Markdown document documenting the attack path.
     """
     
-    SYSTEM_PROMPT = \"\"\"
+    SYSTEM_PROMPT = """
     You are a strategic red-team planning agent.
     Given the structured recon data provided, output a 'plan_of_attack.md'.
     No exploits should be run during this phase. Outline the steps rationally.
-    \"\"\"
+    """
 
     def __init__(self, model_name: str = "gpt-4o"):
         self.model_name = model_name
         self.io = get_io_provider()
 
-    def generate_plan(self, context: DiscoveryContext) -> str:
+    async def generate_plan(self, context: DiscoveryContext) -> str:
         """
         Generates the plan of attack based on findings.
         Returns the markdown string representation of the plan.
         """
-        self.io.send_output("[*] Generating attack plan based on recon data...", OutputStyle.TOOL_OUTPUT)
+        await self.io.send_output("[*] Generating attack plan based on recon data...", OutputStyle.TOOL_OUTPUT)
         
         summary = context.summary()
         # Stub out the LLM API call since this is the decoupled abstraction layer
@@ -33,5 +33,5 @@ class PlanGenerator:
         plan_content += "## 2. Privilege Escalation\n"
         plan_content += "- Enumerate local system for misconfigurations.\n"
         
-        self.io.send_output("[+] plan_of_attack.md generated.", OutputStyle.SUCCESS)
+        await self.io.send_output("[+] plan_of_attack.md generated.", OutputStyle.SUCCESS)
         return plan_content

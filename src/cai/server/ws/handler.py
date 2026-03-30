@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 from fastapi import WebSocket, WebSocketDisconnect
 from cai.server.session_store import session_store
 from cai.core.server_provider import ServerProvider
@@ -23,6 +24,12 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
         data = json.loads(auth_msg)
         if data.get("type") != "auth" or not data.get("token"):
             await websocket.close(code=1008, reason="Missing authentication")
+            return
+        # Validate token against the configured API key
+        expected_key = os.environ.get("CAI_SERVER_API_KEY", "dev-key-123")
+        provided_token = str(data.get("token", "")).strip()
+        if provided_token != expected_key:
+            await websocket.close(code=1008, reason="Invalid authentication token")
             return
     except Exception:
         await websocket.close(code=1008, reason="Authentication failed")

@@ -18,11 +18,11 @@ class TaskGenerator:
     def __init__(self):
         self.io = get_io_provider()
 
-    def parse_plan_to_tasks(self, plan_md: str) -> List[AtomicTask]:
+    async def parse_plan_to_tasks(self, plan_md: str) -> List[AtomicTask]:
         """
         Converts the markdown plan into actionable tasks.
         """
-        self.io.send_output("[*] Breaking down attack plan into atomic tasks...", OutputStyle.TOOL_OUTPUT)
+        await self.io.send_output("[*] Breaking down attack plan into atomic tasks...", OutputStyle.TOOL_OUTPUT)
         
         tasks = []
         # In a real implementation, this would either use a structured JSON LLM call
@@ -39,5 +39,5 @@ class TaskGenerator:
             dependencies=["task_1"]
         ))
         
-        self.io.send_output(f"[+] Generated {len(tasks)} tasks for iterator queue.", OutputStyle.SUCCESS)
+        await self.io.send_output(f"[+] Generated {len(tasks)} tasks for iterator queue.", OutputStyle.SUCCESS)
         return tasks

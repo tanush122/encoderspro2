@@ -119,7 +119,7 @@ class CaiWebsocketClient:
         elif msg_type == "tool_stream":
             event = data.get("event")
             tool_name = data.get("tool_name", "tool")
-            content = data.get("content", "")
+            content = data.get("output", "")
             if event == "start":
                 self.renderer.print_output(f"[>] {tool_name} ...", "subtle")
             elif event == "update":

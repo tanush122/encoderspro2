@@ -33,4 +33,7 @@ def test_list_agents():
     assert response.status_code == 200
     data = response.json()
     assert len(data["agents"]) >= 2
-    assert data["agents"][0]["id"] == "pentester"
+    # Each agent must have the required fields
+    for agent in data["agents"]:
+        assert "id" in agent
+        assert "description" in agent

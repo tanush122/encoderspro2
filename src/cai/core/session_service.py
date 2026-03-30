@@ -97,6 +97,8 @@ class Session:
 
     # Internal — the live Agent instance (not serialized)
     _agent: Optional[Any] = field(default=None, repr=False)
+    # Per-session lock to prevent concurrent turns on the same session
+    _lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     def to_dict(self) -> Dict[str, Any]:
         """Serializable representation (for API responses / persistence)."""
@@ -136,7 +138,7 @@ class SessionService:
     def __init__(self, *, max_concurrent: int = 10) -> None:
         self._sessions: Dict[str, Session] = {}
         self._max_concurrent = max_concurrent
-        self._lock = asyncio.Lock()
+        self._registry_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ #
     # Session CRUD
@@ -225,7 +227,7 @@ class SessionService:
         session_id: str,
         user_input: str,
         *,
-        max_turns: int = 1,
+        max_turns: int = 25,
         stream: bool = False,
     ) -> Dict[str, Any]:
         """
@@ -247,124 +249,124 @@ class SessionService:
         if session is None:
             raise KeyError(f"Session not found: {session_id}")
 
-        async with self._lock:
+        async with session._lock:
             session.state = SessionState.RUNNING
             session.last_active = time.time()
 
-        try:
-            agent = await self._ensure_agent(session)
+            try:
+                agent = await self._ensure_agent(session)
 
-            # Build input from history + new message
-            input_items: list = []
-            for turn in session.history:
-                input_items.append({"role": "user", "content": turn["user"]})
-                if turn.get("assistant"):
-                    input_items.append({
-                        "role": "assistant",
-                        "content": turn["assistant"],
-                    })
-            input_items.append({"role": "user", "content": user_input})
+                # Build input from history + new message
+                input_items: list = []
+                for turn in session.history:
+                    input_items.append({"role": "user", "content": turn["user"]})
+                    if turn.get("assistant"):
+                        input_items.append({
+                            "role": "assistant",
+                            "content": turn["assistant"],
+                        })
+                input_items.append({"role": "user", "content": user_input})
 
-            # Import Runner lazily
-            from cai.sdk.agents.run import Runner, RunConfig
+                # Import Runner lazily
+                from cai.sdk.agents.run import Runner, RunConfig
 
-            run_config = RunConfig(
-                workflow_name=f"session-{session.session_id}",
-            )
-
-            # Inform the client that the agent is thinking
-            if session.io:
-                await session.io.send_output("Agent is thinking...", OutputStyle.INFO)
-
-            response_text = ""
-            if stream:
-                result = Runner.run_streamed(
-                    agent, input_items, max_turns=max_turns,
-                    run_config=run_config,
-                )
-                from cai.sdk.agents.items import ItemHelpers, MessageOutputItem
-                event_count = 0
-                async for event in result.stream_events():
-                    event_count += 1
-                    logger.debug("stream event #%d type=%s", event_count, event.type)
-                    if event.type == "raw_response_event":
-                        # Extract text delta from the LLM stream (e.g. ResponseTextDeltaEvent)
-                        delta = getattr(event.data, "delta", None)
-                        if delta and isinstance(delta, str):
-                            if session.io:
-                                await session.io.send_agent_response(
-                                    agent.name,
-                                    delta,
-                                    streaming=True,
-                                )
-                            response_text += delta
-                    elif event.type == "run_item_stream_event" and event.name == "message_output_created":
-                        # Fully assembled message item — use as authoritative text
-                        if isinstance(event.item, MessageOutputItem):
-                            assembled = ItemHelpers.text_message_output(event.item)
-                            if assembled:
-                                response_text = assembled
-                logger.info("stream_events loop done, %d events processed", event_count)
-            else:
-                result = await Runner.run(
-                    agent, input_items, max_turns=max_turns,
-                    run_config=run_config,
+                run_config = RunConfig(
+                    workflow_name=f"session-{session.session_id}",
                 )
 
-            # Resolve final output: SDK field > streamed text
-            raw_final = getattr(result, "final_output", None)
-            if raw_final is not None:
-                final_output = str(raw_final)
-            else:
-                final_output = response_text
+                # Inform the client that the agent is thinking
+                if session.io:
+                    await session.io.send_output("Agent is thinking...", OutputStyle.INFO)
 
-            logger.info(
-                "Turn complete for session %s | final_output=%r | response_text=%r",
-                session.session_id, final_output[:80] if final_output else None,
-                response_text[:80] if response_text else None,
-            )
+                response_text = ""
+                if stream:
+                    result = Runner.run_streamed(
+                        agent, input_items, max_turns=max_turns,
+                        run_config=run_config,
+                    )
+                    from cai.sdk.agents.items import ItemHelpers, MessageOutputItem
+                    event_count = 0
+                    async for event in result.stream_events():
+                        event_count += 1
+                        logger.debug("stream event #%d type=%s", event_count, event.type)
+                        if event.type == "raw_response_event":
+                            # Extract text delta from the LLM stream (e.g. ResponseTextDeltaEvent)
+                            delta = getattr(event.data, "delta", None)
+                            if delta and isinstance(delta, str):
+                                if session.io:
+                                    await session.io.send_agent_response(
+                                        agent.name,
+                                        delta,
+                                        streaming=True,
+                                    )
+                                response_text += delta
+                        elif event.type == "run_item_stream_event" and event.name == "message_output_created":
+                            # Fully assembled message item — use as authoritative text
+                            if isinstance(event.item, MessageOutputItem):
+                                assembled = ItemHelpers.text_message_output(event.item)
+                                if assembled:
+                                    response_text = assembled
+                    logger.info("stream_events loop done, %d events processed", event_count)
+                else:
+                    result = await Runner.run(
+                        agent, input_items, max_turns=max_turns,
+                        run_config=run_config,
+                    )
 
-            # Always send a final non-streaming frame so the client knows the
-            # turn is complete (streaming=False acts as the "turn done" signal).
-            # In stream mode the incremental deltas already arrived; the final
-            # frame carries the full assembled text for clients that need it.
-            if session.io and final_output:
-                await session.io.send_agent_response(
-                    agent.name,
-                    final_output,
-                    streaming=False,
+                # Resolve final output: SDK field > streamed text
+                raw_final = getattr(result, "final_output", None)
+                if raw_final is not None:
+                    final_output = str(raw_final)
+                else:
+                    final_output = response_text
+
+                logger.info(
+                    "Turn complete for session %s | final_output=%r | response_text=%r",
+                    session.session_id, final_output[:80] if final_output else None,
+                    response_text[:80] if response_text else None,
                 )
-            else:
-                logger.warning(
-                    "No final output to send for session %s (io=%s, final_output=%r)",
-                    session.session_id, session.io, final_output,
+
+                # Always send a final non-streaming frame so the client knows the
+                # turn is complete (streaming=False acts as the "turn done" signal).
+                # In stream mode the incremental deltas already arrived; the final
+                # frame carries the full assembled text for clients that need it.
+                if session.io and final_output:
+                    await session.io.send_agent_response(
+                        agent.name,
+                        final_output,
+                        streaming=False,
+                    )
+                else:
+                    logger.warning(
+                        "No final output to send for session %s (io=%s, final_output=%r)",
+                        session.session_id, session.io, final_output,
+                    )
+
+                # Record in history
+                session.history.append({
+                    "user": user_input,
+                    "assistant": final_output,
+                    "timestamp": time.time(),
+                })
+
+                session.state = SessionState.PAUSED
+                session.last_active = time.time()
+
+                return {
+                    "response": final_output,
+                    "agent_name": agent.name,
+                    "session_id": session.session_id,
+                    "turn_count": len(session.history),
+                }
+
+            except Exception as exc:
+                session.state = SessionState.ERROR
+                logger.exception(
+                    "Error in session %s turn: %s", session_id, exc
                 )
-
-            # Record in history
-            session.history.append({
-                "user": user_input,
-                "assistant": final_output,
-                "timestamp": time.time(),
-            })
-
-            session.state = SessionState.PAUSED
-            session.last_active = time.time()
-
-            return {
-                "response": final_output,
-                "agent_name": agent.name,
-                "session_id": session.session_id,
-                "turn_count": len(session.history),
-            }
-
-        except Exception as exc:
-            session.state = SessionState.ERROR
-            logger.exception(
-                "Error in session %s turn: %s", session_id, exc
-            )
-            if session.io:
-                await session.io.send_error(str(exc))
-            raise
+                if session.io:
+                    await session.io.send_error(str(exc))
+                raise
 
     # ------------------------------------------------------------------ #
     # Mode switching

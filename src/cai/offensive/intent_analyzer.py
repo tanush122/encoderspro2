@@ -1,7 +1,7 @@
 import logging
 from typing import Literal
 
-logger = logging.logging.getLogger(__name__) if hasattr(logging, "logging") else logging.getLogger(__name__)
+logger = logging.getLogger(__name__)
 
 ActionMode = Literal["agentic", "offensive"]
 
