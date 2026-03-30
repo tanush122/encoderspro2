@@ -1,11 +1,16 @@
 import asyncio
 import sys
+import os
 from prompt_toolkit import PromptSession
 from prompt_toolkit.patch_stdout import patch_stdout
 from rich.console import Console
 from .ws import ContentRenderer
 
-console = Console()
+# Force ANSI color support on Windows
+if sys.platform == "win32":
+    os.system("")  # Enable ANSI escape sequence support on Windows 10+
+
+console = Console(force_terminal=True)
 
 class PentelliaRepl(ContentRenderer):
     """
@@ -40,11 +45,10 @@ class PentelliaRepl(ContentRenderer):
 
     def print_agent_update(self, agent: str, message: str, streaming: bool):
         """Renders an agent's speech/thought."""
-        # For simplicity in this v1 REPL, we print synchronously.
-        # Ideally, we would use prompt_toolkit's asynchronous UI for smooth streaming.
+        # Use Rich console for all output to handle ANSI codes properly
         if streaming:
-            sys.stdout.write(message)
-            sys.stdout.flush()
+            # For streaming, print without newline but still use Rich
+            console.print(message, end="")
         else:
             console.print(f"[bold magenta]{agent}:[/bold magenta] {message}")
 

@@ -34,11 +34,19 @@ class CaiWebsocketClient:
     async def connect_and_listen(self):
         """
         Connects to the server and handles the real-time event loop.
+        Uses ping_interval and ping_timeout to maintain connection liveness.
         """
         headers = {"Authorization": f"Bearer {config.api_key}"}
 
         try:
-            async with websockets.connect(self.url, extra_headers=headers) as ws:
+            # Configure WebSocket with ping/pong to keep connection alive
+            async with websockets.connect(
+                self.url, 
+                additional_headers=headers,
+                ping_interval=20,    # Send ping every 20 seconds
+                ping_timeout=30,     # Wait 30 seconds for pong response
+                close_timeout=10     # Timeout for close handshake
+            ) as ws:
                 self.ws = ws
                 try:
                     # Perform handshake auth
@@ -95,6 +103,18 @@ class CaiWebsocketClient:
 
         elif msg_type == "error":
             self.renderer.print_output(data.get("message", ""), "error")
+
+        elif msg_type == "ping":
+            # Server-side ping, respond with pong to keep connection alive
+            if self.ws:
+                try:
+                    await self.ws.send(json.dumps({"type": "pong"}))
+                except Exception:
+                    pass
+
+        elif msg_type == "pong":
+            # Response to our ping, connection is healthy
+            pass
 
         elif msg_type == "prompt_yn" and self.ask_yn_hook:
             prompt_id = data.get("prompt_id")

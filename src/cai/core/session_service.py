@@ -279,6 +279,7 @@ class SessionService:
                     await session.io.send_output("Agent is thinking...", OutputStyle.INFO)
 
                 response_text = ""
+                
                 if stream:
                     result = Runner.run_streamed(
                         agent, input_items, max_turns=max_turns,
@@ -286,13 +287,15 @@ class SessionService:
                     )
                     from cai.sdk.agents.items import ItemHelpers, MessageOutputItem
                     event_count = 0
+                    
                     async for event in result.stream_events():
                         event_count += 1
-                        logger.debug("stream event #%d type=%s", event_count, event.type)
+                        logger.info("stream event #%d type=%s name=%s", event_count, event.type, getattr(event, 'name', 'N/A'))
                         if event.type == "raw_response_event":
                             # Extract text delta from the LLM stream (e.g. ResponseTextDeltaEvent)
                             delta = getattr(event.data, "delta", None)
                             if delta and isinstance(delta, str):
+                                logger.info("Sending streaming delta: %s", delta[:50])
                                 if session.io:
                                     await session.io.send_agent_response(
                                         agent.name,
@@ -306,6 +309,7 @@ class SessionService:
                                 assembled = ItemHelpers.text_message_output(event.item)
                                 if assembled:
                                     response_text = assembled
+                                    logger.info("Got assembled response: %s", assembled[:50])
                     logger.info("stream_events loop done, %d events processed", event_count)
                 else:
                     result = await Runner.run(

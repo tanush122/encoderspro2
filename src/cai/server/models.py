@@ -1,3 +1,4 @@
+import os
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel, Field
 
@@ -5,7 +6,7 @@ from pydantic import BaseModel, Field
 
 class SessionCreateRequest(BaseModel):
     agent_id: str = "pentester"
-    model_name: Optional[str] = "gpt-4o"
+    model_name: Optional[str] = None  # Will use CAI_MODEL env var if not provided
     mode: str = "agentic"
 
 class PromptRequest(BaseModel):
